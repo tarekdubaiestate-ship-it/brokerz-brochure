@@ -250,18 +250,18 @@ const HAM=[['hAmWifi','واى فاى'],['hAmBreak','إفطار'],['hAmRec','ري
 $('pYrs').addEventListener('input',()=>{$('pYrs').value=WD($('pYrs').value).replace(/[^0-9]/g,'')});
 // build the printed price block from the structured fields; empty fields never print
 function priceParts(){
-  const p=$('purpose').value,v=id=>($(id)?$(id).value.trim():''),out={price:'',unit:'',pnote:'',palt:'',negtxt:$('neg').checked?'قابل للتفاوض':''};
-  const split=arr=>{const mid=Math.ceil(arr.length/2);out.pnote=arr.slice(0,mid).join(' · ');out.palt=arr.slice(mid).join(' · ')};
+  const p=$('purpose').value,v=id=>($(id)?$(id).value.trim():''),out={price:'',unit:'',pnote:'',palt:'',negtxt:$('neg').checked?'قابل للتفاوض':'',fin:[]};
   if(p==='sale'){
     if(paymode()==='cash'){if(v('pCash')){out.price=v('pCash');out.unit='جنيه'}}
     else{
       const items=[['المقدم',v('pDown'),/%/.test(v('pDown'))?'مقدم':'جنيه مقدم'],['أوفر',v('pOver'),'جنيه (أوفر)'],['متبقى',v('pRem'),'جنيه متبقى'],['قسط شهرى',v('pMo'),'جنيه / شهر'],['قسط سنوى',v('pYr'),'جنيه / سنة']].filter(a=>a[1]);
       let head=items.findIndex(a=>a[0]==='المقدم');if(head<0)head=items.findIndex(a=>a[0]==='أوفر');if(head<0)head=items.findIndex(a=>a[0]==='قسط شهرى');if(head<0&&items.length)head=0;
-      const notes=items.map((a,i)=>i===head?null:a[0]+' '+a[1]).filter(Boolean);
-      if(v('pTotal'))notes.unshift('السعر الإجمالى '+v('pTotal'));
-      if(v('pYrs'))notes.push('على '+v('pYrs')+' سنين');
+      const fin=[];
+      if(v('pTotal'))fin.push(['السعر الإجمالى',v('pTotal')+' جنيه']);
+      items.forEach((a,i)=>{if(i!==head)fin.push([a[0],a[1]+' جنيه'])});
+      if(v('pYrs')){const ix=fin.findIndex(a=>a[0]==='قسط شهرى');fin.splice(ix<0?fin.length:ix,0,['سنين التقسيط',v('pYrs')])}
       if(head>=0){out.price=items[head][1];out.unit=items[head][2]}
-      split(notes);
+      out.fin=fin;
     }
   }else if(p==='rent'){
     const m=rfurn();
@@ -270,9 +270,9 @@ function priceParts(){
     else{
       const items=[['الشهر',v('rF1'),'جنيه / شهر'],['3 شهور',v('rF3'),'جنيه / 3 شهور'],['6 شهور',v('rF6'),'جنيه / 6 شهور'],['السنة',v('rF12'),'جنيه / سنة']].filter(a=>a[1]);
       let head=items.findIndex(a=>a[0]==='الشهر');if(head<0&&items.length)head=0;
-      const notes=items.map((a,i)=>i===head?null:a[0]+' '+a[1]).filter(Boolean);
+      const fin=items.map((a,i)=>i===head?null:[a[0],a[1]+' جنيه']).filter(Boolean);
       if(head>=0){out.price=items[head][1];out.unit=items[head][2]}
-      split(notes);
+      out.fin=fin;
     }
   }else{out.price=v('pFree');out.unit=v('pFreeUnit');out.pnote=v('pFreeNote')}
   return out
@@ -394,7 +394,7 @@ function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
 function fit(x,t,maxW,size,wt){let s=size;do{x.font=`${wt} ${s}px 'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif`;if(x.measureText(t).width<=maxW||s<=20)break;s-=2}while(true);return s}
 function cover(x,img,X,Y,W,H){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.max(W/iw,H/ih),w=iw*k,h=ih*k;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore()}
 function draw(cv,D){
-  D=Object.assign({},D,{title:WD(D.title),subtitle:WD(D.subtitle),price:WD(D.price),unit:WD(D.unit),pnote:WD(D.pnote),palt:WD(D.palt),negtxt:WD(D.negtxt),cta:WD(D.cta),bname:WD(D.bname),cname:WD(D.cname),tagline:WD(D.tagline),phone:WD(D.phone),specs:D.specs.map(a=>[WD(a[0]),WD(a[1])]),feats:D.feats.map(WD)});
+  D=Object.assign({},D,{title:WD(D.title),subtitle:WD(D.subtitle),price:WD(D.price),unit:WD(D.unit),pnote:WD(D.pnote),palt:WD(D.palt),negtxt:WD(D.negtxt),cta:WD(D.cta),bname:WD(D.bname),cname:WD(D.cname),tagline:WD(D.tagline),phone:WD(D.phone),specs:D.specs.map(a=>[WD(a[0]),WD(a[1])]),feats:D.feats.map(WD),finLines:(D.finLines||[]).map(a=>[WD(a[0]),WD(a[1])])});
   const W=1240,H=1754,x=cv.getContext('2d'),rtl=D.lang==='ar',M=70,NAVY='#0b1f3a',GOLD='#d4af37',F="'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif";
   const al=rtl?'right':'left',SX=o=>rtl?W-o:o,BX=(o,w)=>rtl?W-o-w:o;
   x.direction=rtl?'rtl':'ltr';x.textBaseline='alphabetic';
@@ -410,21 +410,39 @@ function draw(cv,D){
   // title
   x.textAlign=al;if(D.title){x.fillStyle='#fff';fit(x,D.title,W-2*M,84,800);x.fillText(D.title,SX(M),830)}
   if(D.subtitle){x.fillStyle=GOLD;fit(x,D.subtitle,W-2*M,44,500);x.fillText(D.subtitle,SX(M),900)}
-  // price box (only if a price, unit or notes were typed)
+  // price box: headline only; secondary financial details print as clear lines below it
+  let boxBot=960;
   if(D.price||D.unit||D.pnote||D.palt||D.negtxt){
-  const by=960,bh=190;x.strokeStyle=GOLD;x.lineWidth=3;x.fillStyle='rgba(212,175,55,.1)';rr(x,M,by,W-2*M,bh,34);x.fill();x.stroke();
+  const by=960,notes=D.pnote||D.palt,bh=notes?190:150;x.strokeStyle=GOLD;x.lineWidth=3;x.fillStyle='rgba(212,175,55,.1)';rr(x,M,by,W-2*M,bh,34);x.fill();x.stroke();
   let tx=M+40;x.textAlign=al;
-  if(D.price){x.fillStyle=GOLD;const ps=fit(x,D.price,420,104,800);x.fillText(D.price,SX(M+40),by+bh/2+ps*0.36);tx=M+40+x.measureText(D.price).width+40}
+  if(D.price){x.fillStyle=GOLD;const ps=fit(x,D.price,420,104,800);const pb=by+bh/2+ps*0.36;x.fillText(D.price,SX(M+40),pb);tx=M+40+x.measureText(D.price).width+40;
+    if(!notes&&D.unit){x.fillStyle='#fff';fit(x,D.unit,W-M-40-tx-(D.negtxt?280:0),40,600);x.fillText(D.unit,SX(tx),pb-ps*0.36)}}
   const side=D.negtxt?280:0,aw=W-M-40-tx-side;
-  x.fillStyle='#fff';if(D.unit){fit(x,D.unit,aw,40,600);x.fillText(D.unit,SX(tx),by+68)}
-  x.fillStyle='rgba(255,255,255,.85)';if(D.pnote){fit(x,D.pnote,aw,30,400);x.fillText(D.pnote,SX(tx),by+112)}if(D.palt){fit(x,D.palt,aw,30,400);x.fillText(D.palt,SX(tx),by+152)}
+  if(notes){x.fillStyle='#fff';if(D.unit){fit(x,D.unit,aw,40,600);x.fillText(D.unit,SX(tx),by+68)}
+  x.fillStyle='rgba(255,255,255,.85)';if(D.pnote){fit(x,D.pnote,aw,30,400);x.fillText(D.pnote,SX(tx),by+112)}if(D.palt){fit(x,D.palt,aw,30,400);x.fillText(D.palt,SX(tx),by+152)}}
   if(D.negtxt){const t=D.negtxt;fit(x,t,240,32,700);const w=Math.min(x.measureText(t).width+60,300),px0=rtl?M+30:W-M-30-w;x.fillStyle=GOLD;rr(x,px0,by+bh/2-32,w,64,32);x.fill();x.fillStyle=NAVY;x.textAlign='center';x.fillText(t,px0+w/2,by+bh/2+11)}
+  boxBot=by+bh;
+  }
+  // financial detail lines: two columns, gold label + white bold value
+  const sp=D.specs.filter(a=>a[0]),fl=D.finLines||[];
+  let specsY=1230,featY=1372;
+  if(fl.length){
+    const cw=(W-2*M-40)/2,rows=Math.ceil(Math.min(fl.length,6)/2);
+    fl.slice(0,6).forEach((it,i)=>{
+      const row=i>>1,col=i%2,cx=BX(M+col*(cw+40),cw),y0=boxBot+64+row*50;
+      x.textAlign=rtl?'right':'left';x.fillStyle=GOLD;x.font=`600 28px ${F}`;
+      const lab=it[0]+':',lx=rtl?cx+cw:cx;x.fillText(lab,lx,y0);
+      const lw=x.measureText(lab).width;
+      x.fillStyle='#fff';fit(x,it[1],cw-lw-16,32,800);x.fillText(it[1],rtl?lx-lw-14:lx+lw+14,y0);
+    });
+    const dy=boxBot+64+rows*50+2;
+    x.strokeStyle='rgba(212,175,55,.45)';x.lineWidth=2;x.beginPath();x.moveTo(M,dy);x.lineTo(W-M,dy);x.stroke();
+    specsY=dy+28;featY=specsY+(sp.length?126:0)+22;
   }
   // specs
-  const sp=D.specs.filter(a=>a[0]);let y=1230;
-  if(sp.length){const cw=(W-2*M)/sp.length;sp.forEach((a,i)=>{const cx=BX(M+i*cw,cw)+cw/2;x.fillStyle=GOLD;x.fillRect(BX(M+i*cw+8,cw-16),y,cw-16,3);x.textAlign='center';x.fillStyle='#fff';fit(x,a[0],cw-20,40,800);x.fillText(a[0],cx,y+58);if(a[1]){x.fillStyle='rgba(255,255,255,.7)';x.font=`400 26px ${F}`;x.fillText(a[1],cx,y+98)}})}
-  // features
-  y=1372;x.textAlign=al;D.feats.slice(0,6).forEach(f=>{x.fillStyle=GOLD;x.font=`400 18px ${F}`;x.fillText('◆',SX(M),y);x.fillStyle='#fff';fit(x,f,W-2*M-60,32,400);x.fillText(f,SX(M+44),y+2);y+=44});
+  if(sp.length){const cw=(W-2*M)/sp.length;sp.forEach((a,i)=>{const cx=BX(M+i*cw,cw)+cw/2;x.fillStyle=GOLD;x.fillRect(BX(M+i*cw+8,cw-16),specsY,cw-16,3);x.textAlign='center';x.fillStyle='#fff';fit(x,a[0],cw-20,40,800);x.fillText(a[0],cx,specsY+58);if(a[1]){x.fillStyle='rgba(255,255,255,.7)';x.font=`400 26px ${F}`;x.fillText(a[1],cx,specsY+98)}})}
+  // features (capped to the space left above the contact bar)
+  let y=featY;const maxF=Math.max(2,Math.min(6,Math.floor((1588-featY)/44)));x.textAlign=al;D.feats.slice(0,maxF).forEach(f=>{x.fillStyle=GOLD;x.font=`400 18px ${F}`;x.fillText('◆',SX(M),y);x.fillStyle='#fff';fit(x,f,W-2*M-60,32,400);x.fillText(f,SX(M+44),y+2);y+=44});
   // contact bar
   const cy=H-150;x.fillStyle=GOLD;x.fillRect(0,cy,W,150);
   x.fillStyle=NAVY;x.textAlign=rtl?'left':'right';x.direction='ltr';x.font=`800 68px ${F}`;x.fillText(D.phone,rtl?M:W-M,cy+92);
@@ -486,7 +504,7 @@ function data(){
   if(p==='rent'&&rfurn()==='hotel')HAM.forEach(a=>{if($(a[0]).checked)featList.push(a[1])});
   featList.push(...detLines);
   return{lang:v('lang'),acct:acct(),bname:v('bname'),cname:v('cname'),tagline:v('tagline'),phone:v('phone'),
-   title:v('title'),subtitle:v('subtitle'),price:pp.price,unit:pp.unit,pnote:pp.pnote,palt:pp.palt,negtxt:pp.negtxt,
+   title:v('title'),subtitle:v('subtitle'),price:pp.price,unit:pp.unit,pnote:pp.pnote,palt:pp.palt,negtxt:pp.negtxt,finLines:pp.fin,
    specs:specs.slice(0,6),feats:featList,cta:v('cta')}
 }
 async function make(){
