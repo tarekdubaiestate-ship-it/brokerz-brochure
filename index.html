@@ -37,6 +37,8 @@ button{font-family:inherit}
 canvas#out{width:100%;height:auto;border-radius:10px;display:block;background:#0b1f3a}
 .msg{font-size:14px;margin-top:10px;color:#ffd7d7}
 .hide{display:none}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.ph .x{position:absolute;top:4px;inset-inline-end:4px;width:26px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:26px;padding:0}
 </style>
 </head>
 <body><div class="wrap">
@@ -63,28 +65,38 @@ canvas#out{width:100%;height:auto;border-radius:10px;display:block;background:#0
 
 <section>
 <h2>2. بيانات الوحدة</h2>
-<div class="row"><div><label>اللغة</label><select id="lang"><option value="ar">عربى</option><option value="en">English</option></select></div>
-<div><label>النوع</label><select id="kind"><option value="rent">إيجار</option><option value="sale">بيع</option></select></div></div>
-<label>العنوان</label><input type="text" id="title" placeholder="شقة مفروشة للإيجار">
-<label>الموقع (مدينة / منطقة / عمارة، من غير عنوان تفصيلى)</label><input type="text" id="subtitle" placeholder="">
-<div class="row"><div><label>السعر</label><input type="text" id="price" inputmode="decimal" placeholder="45,000"></div>
-<div><label>وحدة السعر</label><input type="text" id="unit" placeholder="جنيه / شهر"></div></div>
-<label>ملاحظة السعر</label><input type="text" id="pnote" placeholder="عقد سنة، الدفع شهر بشهر">
-<label>سعر بديل (اختيارى)</label><input type="text" id="palt" placeholder="عقد 6 شهور: 50,000 جنيه / شهر">
-<label style="display:flex;gap:8px;align-items:center;color:#fff"><input type="checkbox" id="neg"> قابل للتفاوض</label>
-<div class="row"><div><label>المساحة</label><input type="text" id="s_area" placeholder="103 م²"></div><div><label>الدور</label><input type="text" id="s_floor" placeholder="2"></div></div>
-<div class="row"><div><label>غرف نوم</label><input type="text" id="s_bed" placeholder="3"></div><div><label>حمامات</label><input type="text" id="s_bath" placeholder="2"></div></div>
-<div class="row"><div><label>مواصفة تالتة (اختيارى)</label><input type="text" id="s_x1" placeholder="تراس: 2"></div><div><label>مواصفة رابعة</label><input type="text" id="s_x2" placeholder="أول سكن"></div></div>
-<label>المميزات (سطر لكل ميزة، لحد 5)</label><textarea id="feats" placeholder="فرش فندقى كامل&#10;قدام الخدمات&#10;فيو جاردن"></textarea>
-<label>سطر التواصل</label><input type="text" id="cta" placeholder="للمعاينة والحجز تواصل واتساب">
+<div class="hint" style="margin:0 0 6px">كل الخانات مفتوحة وتكتب فيها اللى تحبه. الكلام الباهت مجرد مثال، ولو سبت خانة فاضية مش هتظهر فى البروشور.</div>
+<div class="row"><div><label>الغرض</label><select id="purpose"><option value="sale">بيع</option><option value="rent">إيجار</option><option value="other">أخرى</option></select></div>
+<div><label>نوع العقار</label><select id="ptype"></select></div></div>
+<input type="text" id="typeOther" class="hide" placeholder="اكتب نوع العقار (مثال: مزرعة، قاعة أفراح...)" style="margin-top:8px">
+<input type="text" id="purpOther" class="hide" placeholder="اكتب الغرض (مثال: حق انتفاع، مشاركة...)" style="margin-top:8px">
+<div class="hint">الخانات تحت بتتغير حسب النوع (مثلا المخزن مفيهوش غرف نوم). وكلها مفتوحة وتقدر تكتب غيرها.</div>
+<label>اتجاه البروشور</label><select id="lang"><option value="ar">عربى (من اليمين)</option><option value="en">English (left to right)</option></select>
+<label>العنوان الرئيسى</label><input type="text" id="title" placeholder="مثال: شقة مفروشة للإيجار">
+<label>سطر تحت العنوان</label><input type="text" id="subtitle" placeholder="مثال: التجمع الخامس، مساحة 120 م²">
+<div class="row"><div><label>السعر</label><input type="text" id="price" placeholder="مثال: 25,000"></div>
+<div><label>وحدة السعر</label><input type="text" id="unit" placeholder="مثال: جنيه / شهر"></div></div>
+<label>ملاحظة السعر</label><input type="text" id="pnote" placeholder="مثال: عقد سنة، الدفع شهر بشهر">
+<label>سطر سعر تانى</label><input type="text" id="palt" placeholder="مثال: عقد 6 شهور: 28,000 جنيه / شهر">
+<label>علامة جنب السعر</label><input type="text" id="negtxt" placeholder="مثال: قابل للتفاوض">
+<label>المواصفات الأساسية (بتظهر فى شريط تحت السعر)</label>
+<div id="specs"></div>
+<label>تفاصيل تانية (بتظهر كسطور مع المميزات)</label>
+<div id="dets"></div>
+<label>مواصفات إضافية بإسمك (اسم + قيمة)</label>
+<div id="extras"></div>
+<label>المميزات (سطر لكل ميزة)</label><textarea id="feats" placeholder="مثال:&#10;فرش كامل&#10;قريبة من الخدمات&#10;فيو مفتوح"></textarea>
+<label>سطر التواصل (تحت الرقم)</label><input type="text" id="cta" placeholder="مثال: للمعاينة تواصل واتساب">
 </section>
 
 <section>
 <h2>3. الصور</h2>
 <label class="pick" for="photos">+ اختار صور الوحدة (لحد 20)</label>
-<input type="file" id="photos" accept="image/*" multiple class="hide">
-<div class="hint">الاختيار التلقائى بيفضّل الصورة الواضحة والمضيئة. حدد نوع الغرفة تحت كل صورة عشان يفضّل الريسبشن والواجهة، ودوس على أى صورة عشان تخليها الرئيسية.</div>
+<input type="file" id="photos" accept="image/*" multiple class="vh">
+<div class="hint" id="pcount"></div>
+<div class="hint">تقدر تضيف صور على دفعات. الاختيار التلقائى بيفضّل الصورة الواضحة والمضيئة. حدد نوع الغرفة تحت كل صورة عشان يفضّل الريسبشن والواجهة، ودوس على أى صورة عشان تخليها الرئيسية.</div>
 <div class="grid" id="grid"></div>
+<button class="btn alt" id="clr" type="button" style="display:none">مسح كل الصور</button>
 </section>
 
 <section>
@@ -102,17 +114,63 @@ canvas#out{width:100%;height:auto;border-radius:10px;display:block;background:#0
 <script>
 const $=id=>document.getElementById(id);
 const ROOM={auto:["بدون تحديد",0.7],living:["ريسبشن / واجهة",1],terrace:["تراس",0.85],bed:["غرفة نوم",0.7],dining:["سفرة",0.6],kitchen:["مطبخ",0.45],bath:["حمام",0.1],other:["أخرى",0.4]};
+// Field structure follows dubizzle Egypt's listing categories: purpose, property type,
+// area, rooms/baths, and detail fields (furnished, finishing, completion status, ownership,
+// payment, down payment, rental frequency, insurance). Every field is free text; lists are suggestions only.
+const FD={area:['المساحة','120 م²'],floor:['الدور','3'],beds:['غرف نوم','3'],baths:['حمامات','2'],land:['مساحة الأرض','400 م²'],floors:['عدد الأدوار','3'],
+ height:['ارتفاع السقف','6 م'],power:['الكهرباء','3 فاز'],rooms:['عدد الغرف','4'],units:['عدد الوحدات','12'],front:['عدد الواجهات','2'],street:['عرض الشارع','12 م'],landuse:['نوع الأرض','سكنية'],
+ view:['الإطلالة','جاردن'],furnished:['مفروش','نعم'],finish:['التشطيب','سوبر لوكس'],completion:['حالة العقار','جاهز'],ownership:['الملكية','أولى'],payment:['طريقة الدفع','كاش أو تقسيط'],
+ down:['المقدم','10%'],freq:['مدة الإيجار','شهرى'],insurance:['التأمين','شهر'],deposit:['الوديعة','']};
+const SUG={furnished:['نعم','لا','جزئى'],finish:['سوبر لوكس','لوكس','نص تشطيب','بدون تشطيب','تشطيب كامل'],completion:['جاهز','تحت الإنشاء'],ownership:['أولى','إعادة بيع'],payment:['كاش','تقسيط','كاش أو تقسيط'],freq:['شهرى','سنوى','يومى'],landuse:['سكنية','زراعية','تجارية','صناعية','أى استخدام']};
+const DS={sale:['completion','ownership','payment','down'],rent:['freq','insurance','deposit'],other:[]};
+const GROUPS={
+ res:{n:'سكنى',spec:['area','floor','beds','baths'],det:['furnished','finish','view','@p']},
+ house:{n:'فلل ومنازل',spec:['area','land','floors','beds','baths'],det:['finish','view','furnished','@p']},
+ land:{n:'أراضى',spec:['area','landuse','street','front'],det:['@p']},
+ com:{n:'تجارى',spec:['area','floor','rooms','baths'],det:['finish','furnished','@p']},
+ bld:{n:'مبانى',spec:['area','land','floors','units'],det:['finish','@p']},
+ ind:{n:'صناعى',spec:['area','land','height','power'],det:['@p']},
+ gar:{n:'جراج',spec:['area','floor'],det:['@p']},
+ oth:{n:'أخرى',spec:['area'],det:['@p']}};
+const PT=[['res','شقة'],['res','ستوديو'],['res','دوبلكس'],['res','بنتهاوس'],['res','روف'],['res','شقة فندقية'],['res','شاليه'],
+ ['house','فيلا مستقلة'],['house','توين هاوس'],['house','تاون هاوس'],['house','فيلا'],
+ ['land','أرض سكنية'],['land','أرض زراعية'],['land','أرض تجارية'],['land','أرض صناعية'],['land','أرض أى استخدام'],
+ ['com','محل / ريتيل'],['com','مكتب'],['com','عيادة'],['com','صيدلية'],['com','منشأة طبية'],['gar','جراج'],['bld','مبنى تجارى كامل'],['bld','عمارة سكنية'],
+ ['ind','مخزن'],['ind','مصنع'],['oth','أخرى (اكتب النوع)']];
+const EXTRA=2;let FV={};
+function ptGroup(){const o=PT[+$('ptype').value];return o?o[0]:'res'}
+function mkField(id){const d=FD[id],w=document.createElement('div');const lab=document.createElement('label');lab.textContent=d[0];const i=document.createElement('input');i.type='text';i.id='f_'+id;i.placeholder=d[1]?'مثال: '+d[1]:'';i.value=FV[id]||'';
+  if(SUG[id]){const dl=document.createElement('datalist');dl.id='dl_'+id;SUG[id].forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o)});i.setAttribute('list',dl.id);w.appendChild(dl)}
+  i.addEventListener('input',()=>{FV[id]=i.value});w.prepend(lab);w.appendChild(i);return w}
+function renderFields(){
+  const g=GROUPS[ptGroup()],p=$('purpose').value;
+  const keep=id=>{const e=$('f_'+id);if(e)FV[id]=e.value};Object.keys(FD).forEach(keep);
+  const sp=$('specs'),dt=$('dets');sp.innerHTML='';dt.innerHTML='';
+  const row=(box,ids)=>{for(let k=0;k<ids.length;k+=2){const r=document.createElement('div');r.className='row';ids.slice(k,k+2).forEach(id=>{const c=mkField(id);c.style.flex='1';r.appendChild(c)});box.appendChild(r)}};
+  row(sp,g.spec);const dets=[];g.det.forEach(id=>{if(id==='@p')dets.push(...DS[p]);else dets.push(id)});row(dt,[...new Set(dets)]);
+  if(!dets.length)dt.innerHTML='<div class="hint">مفيش تفاصيل إضافية لنوع الغرض ده. استخدم المواصفات الإضافية تحت.</div>';
+}
+(()=>{const sel=$('ptype');const gs={};PT.forEach((o,i)=>{(gs[o[0]]=gs[o[0]]||[]).push([i,o[1]])});for(const k in gs){const og=document.createElement('optgroup');og.label=GROUPS[k].n;gs[k].forEach(([i,t])=>{const op=document.createElement('option');op.value=i;op.textContent=t;og.appendChild(op)});sel.appendChild(og)}
+ const ex=$('extras');for(let i=0;i<EXTRA;i++){const d=document.createElement('div');d.className='row';d.style.marginBottom='6px';d.innerHTML=`<div><input type="text" id="el${i}" placeholder="الاسم: مثال: المصعد"></div><div><input type="text" id="ev${i}" placeholder="القيمة: مثال: نعم"></div>`;ex.appendChild(d)}
+ function ui(){$('typeOther').classList.toggle('hide',PT[+sel.value][1].indexOf('أخرى')!==0);$('purpOther').classList.toggle('hide',$('purpose').value!=='other');renderFields()}
+ sel.addEventListener('change',ui);$('purpose').addEventListener('change',ui);ui()})();
 let photos=[],hero=-1,logoImg=null,heroManual=false;
 const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 ['bname','phone','cname','tagline'].forEach(k=>{$(k).value=LS.get('bz_'+k);$(k).addEventListener('input',()=>LS.set('bz_'+k,$(k).value))});
 function acct(){return document.querySelector('input[name=acct]:checked').value}
 function syncAcct(){const c=acct()==='company';$('coBox').classList.toggle('hide',!c);$('logoLbl').textContent=c?'لوجو الشركة':'لوجو شخصى (اختيارى)';$('logoHint').textContent=c?'لوجو الشركة هيظهر مكان الاسم فى أعلى البروشور.':'الوسيط الحر: اسمك بس يظهر، واللوجو الشخصى اختيارى. مفيش اسم شركة.'}
 document.querySelectorAll('input[name=acct]').forEach(r=>r.addEventListener('change',syncAcct));syncAcct();
+async function loadSmall(file,max){
+  // decode, then keep only a downscaled canvas so 20 phone photos do not fill memory
+  let src,w,h;
+  try{src=await createImageBitmap(file);w=src.width;h=src.height}catch(e){src=await loadImg(file);w=src.naturalWidth;h=src.naturalHeight}
+  const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);if(src.close)src.close();return c}
 function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('bad image'));i.src=u})}
 $('logo').addEventListener('change',async e=>{logoImg=e.target.files[0]?await loadImg(e.target.files[0]):null});
 // ---- quality score (same idea as the Python prototype): sharpness, exposure, colour, shape, resolution
 function quality(img){
-  const w0=img.naturalWidth,h0=img.naturalHeight,k=Math.min(1,320/Math.max(w0,h0)),w=Math.max(8,Math.round(w0*k)),h=Math.max(8,Math.round(h0*k));
+  const w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height,k=Math.min(1,320/Math.max(w0,h0)),w=Math.max(8,Math.round(w0*k)),h=Math.max(8,Math.round(h0*k));
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);
   const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);let sum=0,clip=0,sat=0;
   for(let i=0;i<w*h;i++){const r=d[4*i],gg=d[4*i+1],b=d[4*i+2],l=.299*r+.587*gg+.114*b;g[i]=l;sum+=l;if(l<8||l>247)clip++;const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);sat+=mx?(mx-mn)/mx:0}
@@ -132,18 +190,30 @@ function renderGrid(){
     const im=document.createElement('img');im.src=p.thumb;im.alt='';im.addEventListener('click',()=>{hero=i;heroManual=true;renderGrid();if(!$('result').classList.contains('hide'))make()});
     const s=document.createElement('select');for(const k in ROOM){const o=document.createElement('option');o.value=k;o.textContent=ROOM[k][0];if(k===p.room)o.selected=true;s.appendChild(o)}
     s.addEventListener('change',()=>{p.room=s.value;autoPick();renderGrid();if(!$('result').classList.contains('hide'))make()});
-    d.append(im,s);if(i===hero){const t=document.createElement('span');t.className='tag';t.textContent=heroManual?'رئيسية':'تلقائى';d.appendChild(t)}
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','حذف الصورة');x.addEventListener('click',()=>{photos.splice(i,1);if(hero===i){hero=-1;heroManual=false}else if(hero>i)hero--;autoPick();renderGrid();updCount();if(!photos.length)$('result').classList.add('hide');else if(!$('result').classList.contains('hide'))make()});
+    d.append(im,s,x);if(i===hero){const t=document.createElement('span');t.className='tag';t.textContent=heroManual?'رئيسية':'تلقائى';d.appendChild(t)}
     g.appendChild(d)});
 }
+const MAXP=20;
+function updCount(){$('pcount').textContent=photos.length?`${photos.length} من ${MAXP} صورة`:'';$('clr').style.display=photos.length?'block':'none'}
 $('photos').addEventListener('change',async e=>{
-  const fs=[...e.target.files].slice(0,20);$('msg').textContent='';photos=[];heroManual=false;hero=-1;
-  for(const f of fs){try{const img=await loadImg(f);const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);photos.push({img,q:quality(img),room:'auto',thumb:c.toDataURL('image/jpeg',.7)})}catch(err){}}
-  autoPick();renderGrid();
+  const fs=[...e.target.files],m=$('msg');m.textContent='';let bad=0,skipped=0,done=0;
+  for(const f of fs){
+    if(photos.length>=MAXP){skipped++;continue}
+    $('pcount').textContent=`جارى تحميل الصور ${++done} من ${fs.length}...`;
+    try{const c=await loadSmall(f,1600),t=document.createElement('canvas'),k=Math.min(1,240/Math.max(c.width,c.height));t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+      photos.push({img:c,q:quality(c),room:'auto',thumb:t.toDataURL('image/jpeg',.7)})}catch(err){bad++}
+  }
+  e.target.value='';autoPick();renderGrid();updCount();
+  const notes=[];if(skipped)notes.push(`وصلت للحد الأقصى ${MAXP} صورة، تم تجاهل ${skipped}.`);if(bad)notes.push(`${bad} صورة ماقدرتش أفتحها (جرّب JPG أو PNG).`);
+  $('pcount').textContent+=notes.length?' | '+notes.join(' '):'';
+  if(!$('result').classList.contains('hide')&&photos.length)make();
 });
+$('clr').addEventListener('click',()=>{photos=[];hero=-1;heroManual=false;renderGrid();updCount();$('result').classList.add('hide')});
 // ---- brochure drawing
 function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
 function fit(x,t,maxW,size,wt){let s=size;do{x.font=`${wt} ${s}px 'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif`;if(x.measureText(t).width<=maxW||s<=20)break;s-=2}while(true);return s}
-function cover(x,img,X,Y,W,H){const k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore()}
+function cover(x,img,X,Y,W,H){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.max(W/iw,H/ih),w=iw*k,h=ih*k;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore()}
 function draw(cv,D){
   const W=1240,H=1754,x=cv.getContext('2d'),rtl=D.lang==='ar',M=70,NAVY='#0b1f3a',GOLD='#d4af37',F="'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif";
   const al=rtl?'right':'left',SX=o=>rtl?W-o:o,BX=(o,w)=>rtl?W-o-w:o;
@@ -152,29 +222,32 @@ function draw(cv,D){
   cover(x,D.hero,0,0,W,1000);
   let g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'rgba(11,31,58,.6)');g.addColorStop(.25,'rgba(11,31,58,0)');g.addColorStop(.62,'rgba(11,31,58,0)');g.addColorStop(1,NAVY);x.fillStyle=g;x.fillRect(0,0,W,1000);
   // header: company logo / personal logo / name
-  if(D.logo){const lh=150,lw=Math.min(D.logo.naturalWidth/D.logo.naturalHeight*lh,420),px=24;x.fillStyle='#fff';rr(x,BX(M-px/2*0,lw+px*2),50,lw+px*2,lh+px*2,22);x.fill();x.drawImage(D.logo,BX(M+px,lw),50+px,lw,lh)}
+  if(D.logo){const lh=150,lw=Math.min((D.logo.naturalWidth||D.logo.width)/(D.logo.naturalHeight||D.logo.height)*lh,420),px=24;x.fillStyle='#fff';rr(x,BX(M-px/2*0,lw+px*2),50,lw+px*2,lh+px*2,22);x.fill();x.drawImage(D.logo,BX(M+px,lw),50+px,lw,lh)}
   else{const t=D.acct==='company'?D.cname:D.bname;if(t){x.textAlign=al;x.fillStyle=GOLD;fit(x,t,700,54,700);x.fillText(t,SX(M),110)}}
   if(D.acct==='company'&&D.tagline){x.textAlign=rtl?'left':'right';x.fillStyle='#fff';x.font=`400 30px ${F}`;x.fillText(D.tagline,rtl?M:W-M,100)}
   // title
-  x.textAlign=al;x.fillStyle='#fff';let s=fit(x,D.title,W-2*M,84,800);x.fillText(D.title,SX(M),830);
-  x.fillStyle=GOLD;fit(x,D.subtitle,W-2*M,44,500);x.fillText(D.subtitle,SX(M),900);
-  // price box
+  x.textAlign=al;if(D.title){x.fillStyle='#fff';fit(x,D.title,W-2*M,84,800);x.fillText(D.title,SX(M),830)}
+  if(D.subtitle){x.fillStyle=GOLD;fit(x,D.subtitle,W-2*M,44,500);x.fillText(D.subtitle,SX(M),900)}
+  // price box (only if a price, unit or notes were typed)
+  if(D.price||D.unit||D.pnote||D.palt||D.negtxt){
   const by=960,bh=190;x.strokeStyle=GOLD;x.lineWidth=3;x.fillStyle='rgba(212,175,55,.1)';rr(x,M,by,W-2*M,bh,34);x.fill();x.stroke();
-  x.fillStyle=GOLD;x.textAlign=al;const ps=fit(x,D.price,420,104,800);x.fillText(D.price,SX(M+40),by+bh/2+ps*0.36);
-  const pw=x.measureText(D.price).width,tx=M+40+pw+40;x.fillStyle='#fff';
-  fit(x,D.unit,460,40,600);x.fillText(D.unit,SX(tx),by+68);
-  x.fillStyle='rgba(255,255,255,.85)';fit(x,D.pnote||' ',460,30,400);x.fillText(D.pnote,SX(tx),by+112);fit(x,D.palt||' ',460,30,400);x.fillText(D.palt,SX(tx),by+152);
-  if(D.neg){const t=rtl?'قابل للتفاوض':'Negotiable';x.font=`700 32px ${F}`;const w=x.measureText(t).width+60;x.fillStyle=GOLD;rr(x,rtl?M+30:W-M-30-w,by+bh/2-32,w,64,32);x.fill();x.fillStyle=NAVY;x.textAlign='center';x.fillText(t,(rtl?M+30:W-M-30-w)+w/2,by+bh/2+11)}
+  let tx=M+40;x.textAlign=al;
+  if(D.price){x.fillStyle=GOLD;const ps=fit(x,D.price,420,104,800);x.fillText(D.price,SX(M+40),by+bh/2+ps*0.36);tx=M+40+x.measureText(D.price).width+40}
+  const side=D.negtxt?280:0,aw=W-M-40-tx-side;
+  x.fillStyle='#fff';if(D.unit){fit(x,D.unit,aw,40,600);x.fillText(D.unit,SX(tx),by+68)}
+  x.fillStyle='rgba(255,255,255,.85)';if(D.pnote){fit(x,D.pnote,aw,30,400);x.fillText(D.pnote,SX(tx),by+112)}if(D.palt){fit(x,D.palt,aw,30,400);x.fillText(D.palt,SX(tx),by+152)}
+  if(D.negtxt){const t=D.negtxt;fit(x,t,240,32,700);const w=Math.min(x.measureText(t).width+60,300),px0=rtl?M+30:W-M-30-w;x.fillStyle=GOLD;rr(x,px0,by+bh/2-32,w,64,32);x.fill();x.fillStyle=NAVY;x.textAlign='center';x.fillText(t,px0+w/2,by+bh/2+11)}
+  }
   // specs
   const sp=D.specs.filter(a=>a[0]);let y=1230;
-  if(sp.length){const cw=(W-2*M)/sp.length;sp.forEach((a,i)=>{const cx=BX(M+i*cw,cw)+cw/2;x.fillStyle=GOLD;x.fillRect(BX(M+i*cw+8,cw-16),y,cw-16,3);x.textAlign='center';x.fillStyle='#fff';fit(x,a[0],cw-20,40,800);x.fillText(a[0],cx,y+58);x.fillStyle='rgba(255,255,255,.7)';x.font=`400 26px ${F}`;x.fillText(a[1],cx,y+98)})}
+  if(sp.length){const cw=(W-2*M)/sp.length;sp.forEach((a,i)=>{const cx=BX(M+i*cw,cw)+cw/2;x.fillStyle=GOLD;x.fillRect(BX(M+i*cw+8,cw-16),y,cw-16,3);x.textAlign='center';x.fillStyle='#fff';fit(x,a[0],cw-20,40,800);x.fillText(a[0],cx,y+58);if(a[1]){x.fillStyle='rgba(255,255,255,.7)';x.font=`400 26px ${F}`;x.fillText(a[1],cx,y+98)}})}
   // features
-  y=1380;x.textAlign=al;D.feats.slice(0,5).forEach(f=>{x.fillStyle=GOLD;x.font=`400 20px ${F}`;x.fillText('◆',SX(M),y);x.fillStyle='#fff';fit(x,f,W-2*M-60,34,400);x.fillText(f,SX(M+46),y+2);y+=52});
+  y=1372;x.textAlign=al;D.feats.slice(0,6).forEach(f=>{x.fillStyle=GOLD;x.font=`400 18px ${F}`;x.fillText('◆',SX(M),y);x.fillStyle='#fff';fit(x,f,W-2*M-60,32,400);x.fillText(f,SX(M+44),y+2);y+=44});
   // contact bar
   const cy=H-150;x.fillStyle=GOLD;x.fillRect(0,cy,W,150);
   x.fillStyle=NAVY;x.textAlign=rtl?'left':'right';x.direction='ltr';x.font=`800 68px ${F}`;x.fillText(D.phone,rtl?M:W-M,cy+92);
-  x.direction=rtl?'rtl':'ltr';x.textAlign=al;fit(x,D.cta,640,38,700);x.fillText(D.cta,SX(M),cy+66);
-  const sig=D.bname+(D.acct==='company'&&D.cname?' | '+D.cname:'');x.font=`400 32px ${F}`;x.fillText(sig,SX(M),cy+114);
+  x.direction=rtl?'rtl':'ltr';x.textAlign=al;if(D.cta){fit(x,D.cta,640,38,700);x.fillText(D.cta,SX(M),cy+66)}
+  const sig=D.bname+(D.acct==='company'&&D.cname?' | '+D.cname:'');x.font=`400 32px ${F}`;x.fillText(sig,SX(M),D.cta?cy+114:cy+90);
 }
 // ---- minimal PDF writer: one A4 page holding the JPEG
 function makePdf(jpg,w,h){
@@ -194,19 +267,20 @@ function makePdf(jpg,w,h){
 function cv2blob(cv,type,q){return new Promise(r=>cv.toBlob(r,type,q))}
 let lastPdf=null;
 function data(){
-  const L=$('lang').value,ar=L==='ar',kind=$('kind').value;
-  const dt=ar?(kind==='rent'?'شقة للإيجار':'شقة للبيع'):(kind==='rent'?'Apartment for rent':'Apartment for sale');
-  return{lang:L,acct:acct(),bname:$('bname').value.trim(),cname:$('cname').value.trim(),tagline:$('tagline').value.trim(),phone:$('phone').value.trim(),
-   title:$('title').value.trim()||dt,subtitle:$('subtitle').value.trim(),price:$('price').value.trim(),unit:$('unit').value.trim(),pnote:$('pnote').value.trim(),palt:$('palt').value.trim(),neg:$('neg').checked,
-   specs:[[$('s_area').value.trim(),ar?'المساحة':'Area'],[$('s_floor').value.trim(),ar?'الدور':'Floor'],[$('s_bed').value.trim(),ar?'غرف نوم':'Bedrooms'],[$('s_bath').value.trim(),ar?'حمام':'Baths'],[$('s_x1').value.trim(),''],[$('s_x2').value.trim(),'']],
-   feats:$('feats').value.split('\n').map(s=>s.trim()).filter(Boolean),cta:$('cta').value.trim()||(ar?'للمعاينة والحجز تواصل واتساب':'Contact me on WhatsApp to view')}
+  const v=id=>$(id).value.trim(),g=GROUPS[ptGroup()],p=$('purpose').value;
+  const specs=g.spec.map(id=>[v('f_'+id),FD[id][0]]).filter(a=>a[0]);
+  for(let i=0;i<EXTRA;i++)if(v('ev'+i))specs.push([v('ev'+i),v('el'+i)]);
+  const dets=[];g.det.forEach(id=>{(id==='@p'?DS[p]:[id]).forEach(k=>{const e=$('f_'+k);if(e&&e.value.trim()&&!dets.includes(k))dets.push(k)})});
+  const detLines=dets.map(k=>FD[k][0]+': '+v('f_'+k));
+  return{lang:v('lang'),acct:acct(),bname:v('bname'),cname:v('cname'),tagline:v('tagline'),phone:v('phone'),
+   title:v('title'),subtitle:v('subtitle'),price:v('price'),unit:v('unit'),pnote:v('pnote'),palt:v('palt'),negtxt:v('negtxt'),
+   specs:specs.slice(0,6),feats:[...$('feats').value.split('\n').map(t=>t.trim()).filter(Boolean),...detLines],cta:v('cta')}
 }
 async function make(){
   const D=data(),m=$('msg');m.textContent='';
   if(!photos.length){m.textContent='اختار صورة واحدة على الأقل.';return}
   if(!D.bname){m.textContent='اكتب اسمك.';return}
   if(!/^[+0-9 ()-]{6,20}$/.test(D.phone)){m.textContent='اكتب رقمك أنت (أرقام بس).';return}
-  if(!D.price){m.textContent='اكتب السعر.';return}
   if(D.acct==='company'&&!D.cname&&!logoImg){m.textContent='اكتب اسم الشركة أو ارفع اللوجو.';return}
   autoPick();renderGrid();D.hero=photos[hero].img;D.logo=logoImg;
   // x1/x2 specs without label: show value only
