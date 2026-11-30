@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Brokerz | مولّد بروشور الوحدة</title>
+<style>
+:root{--navy:#0b1f3a;--gold:#d4af37;--bg:#07142a;--card:#102a4c;--tx:#fff;--mut:#9fb2cc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:20px;margin:6px 0 2px}h1 b{color:var(--gold)}
+.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.priv{background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.4);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+section{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px;color:var(--gold)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=tel],textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b4a75;background:#0b1f3a;color:#fff;font-size:16px;font-family:inherit}
+textarea{min-height:96px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.seg{display:flex;gap:8px}.seg label{flex:1;margin:0;padding:12px;border:1px solid #2b4a75;border-radius:10px;text-align:center;color:#fff;font-size:15px;cursor:pointer}
+.seg input{display:none}.seg input:checked+span{color:var(--gold);font-weight:700}
+.seg label:has(input:checked){border-color:var(--gold);background:rgba(212,175,55,.12)}
+button{font-family:inherit}
+.btn{width:100%;padding:15px;border:0;border-radius:12px;background:var(--gold);color:var(--navy);font-weight:800;font-size:17px;margin-top:12px}
+.btn.alt{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn:disabled{opacity:.5}
+.pick{display:block;padding:18px;border:2px dashed #2b4a75;border-radius:12px;text-align:center;color:var(--gold);font-weight:700;margin:0;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ph{position:relative;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#0b1f3a}
+.ph.sel{border-color:var(--gold)}
+.ph img{width:100%;height:84px;object-fit:cover;display:block}
+.ph select{padding:4px;font-size:12px;border-radius:0;border:0;border-top:1px solid #2b4a75}
+.ph .tag{position:absolute;top:4px;inset-inline-start:4px;background:var(--gold);color:var(--navy);font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px}
+.hint{font-size:12px;color:var(--mut);margin-top:8px}
+canvas#out{width:100%;height:auto;border-radius:10px;display:block;background:#0b1f3a}
+.msg{font-size:14px;margin-top:10px;color:#ffd7d7}
+.hide{display:none}
+</style>
+</head>
+<body><div class="wrap">
+<h1><b>Brokerz</b> | مولّد بروشور الوحدة</h1>
+<div class="sub">صورة + بيانات الوحدة + رقمك أنت بس = بروشور PDF جاهز للإرسال.</div>
+<div class="priv">الصور والبيانات بتفضل على موبايلك وبتتعالج جوه المتصفح. مفيش حاجة بتترفع أو بتتخزن على أى سيرفر. ماتحطش رقم المالك أو بيانات العميل.</div>
+
+<section>
+<h2>1. الحساب</h2>
+<div class="seg">
+<label><input type="radio" name="acct" value="freelance" checked><span>وسيط حر (Freelance)</span></label>
+<label><input type="radio" name="acct" value="company"><span>شركة</span></label>
+</div>
+<label>اسمك فى البروشور</label><input type="text" id="bname" placeholder="مثال: م/ اسمك">
+<label>رقمك أنت (الوحيد اللى هيظهر)</label><input type="tel" id="phone" placeholder="01XXXXXXXXX" inputmode="tel">
+<div id="coBox" class="hide">
+<label>اسم الشركة</label><input type="text" id="cname" placeholder="اسم الشركة">
+<label>شعار مكتوب (سطر تحت الاسم، اختيارى)</label><input type="text" id="tagline" placeholder="">
+</div>
+<label id="logoLbl">لوجو شخصى (اختيارى)</label>
+<input type="file" id="logo" accept="image/*">
+<div class="hint" id="logoHint">الوسيط الحر: اسمك بس يظهر، واللوجو الشخصى اختيارى. مفيش اسم شركة.</div>
+</section>
+
+<section>
+<h2>2. بيانات الوحدة</h2>
+<div class="row"><div><label>اللغة</label><select id="lang"><option value="ar">عربى</option><option value="en">English</option></select></div>
+<div><label>النوع</label><select id="kind"><option value="rent">إيجار</option><option value="sale">بيع</option></select></div></div>
+<label>العنوان</label><input type="text" id="title" placeholder="شقة مفروشة للإيجار">
+<label>الموقع (مدينة / منطقة / عمارة، من غير عنوان تفصيلى)</label><input type="text" id="subtitle" placeholder="">
+<div class="row"><div><label>السعر</label><input type="text" id="price" inputmode="decimal" placeholder="45,000"></div>
+<div><label>وحدة السعر</label><input type="text" id="unit" placeholder="جنيه / شهر"></div></div>
+<label>ملاحظة السعر</label><input type="text" id="pnote" placeholder="عقد سنة، الدفع شهر بشهر">
+<label>سعر بديل (اختيارى)</label><input type="text" id="palt" placeholder="عقد 6 شهور: 50,000 جنيه / شهر">
+<label style="display:flex;gap:8px;align-items:center;color:#fff"><input type="checkbox" id="neg"> قابل للتفاوض</label>
+<div class="row"><div><label>المساحة</label><input type="text" id="s_area" placeholder="103 م²"></div><div><label>الدور</label><input type="text" id="s_floor" placeholder="2"></div></div>
+<div class="row"><div><label>غرف نوم</label><input type="text" id="s_bed" placeholder="3"></div><div><label>حمامات</label><input type="text" id="s_bath" placeholder="2"></div></div>
+<div class="row"><div><label>مواصفة تالتة (اختيارى)</label><input type="text" id="s_x1" placeholder="تراس: 2"></div><div><label>مواصفة رابعة</label><input type="text" id="s_x2" placeholder="أول سكن"></div></div>
+<label>المميزات (سطر لكل ميزة، لحد 5)</label><textarea id="feats" placeholder="فرش فندقى كامل&#10;قدام الخدمات&#10;فيو جاردن"></textarea>
+<label>سطر التواصل</label><input type="text" id="cta" placeholder="للمعاينة والحجز تواصل واتساب">
+</section>
+
+<section>
+<h2>3. الصور</h2>
+<label class="pick" for="photos">+ اختار صور الوحدة (لحد 20)</label>
+<input type="file" id="photos" accept="image/*" multiple class="hide">
+<div class="hint">الاختيار التلقائى بيفضّل الصورة الواضحة والمضيئة. حدد نوع الغرفة تحت كل صورة عشان يفضّل الريسبشن والواجهة، ودوس على أى صورة عشان تخليها الرئيسية.</div>
+<div class="grid" id="grid"></div>
+</section>
+
+<section>
+<h2>4. البروشور</h2>
+<button class="btn" id="make" type="button">اعمل البروشور</button>
+<div class="msg" id="msg"></div>
+<div id="result" class="hide" style="margin-top:12px">
+<canvas id="out" width="1240" height="1754"></canvas>
+<button class="btn" id="dl" type="button">حمّل PDF</button>
+<button class="btn alt" id="share" type="button">مشاركة (واتساب وغيره)</button>
+<button class="btn alt" id="png" type="button">حمّل صورة PNG</button>
+</div>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ROOM={auto:["بدون تحديد",0.7],living:["ريسبشن / واجهة",1],terrace:["تراس",0.85],bed:["غرفة نوم",0.7],dining:["سفرة",0.6],kitchen:["مطبخ",0.45],bath:["حمام",0.1],other:["أخرى",0.4]};
+let photos=[],hero=-1,logoImg=null,heroManual=false;
+const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+['bname','phone','cname','tagline'].forEach(k=>{$(k).value=LS.get('bz_'+k);$(k).addEventListener('input',()=>LS.set('bz_'+k,$(k).value))});
+function acct(){return document.querySelector('input[name=acct]:checked').value}
+function syncAcct(){const c=acct()==='company';$('coBox').classList.toggle('hide',!c);$('logoLbl').textContent=c?'لوجو الشركة':'لوجو شخصى (اختيارى)';$('logoHint').textContent=c?'لوجو الشركة هيظهر مكان الاسم فى أعلى البروشور.':'الوسيط الحر: اسمك بس يظهر، واللوجو الشخصى اختيارى. مفيش اسم شركة.'}
+document.querySelectorAll('input[name=acct]').forEach(r=>r.addEventListener('change',syncAcct));syncAcct();
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('bad image'));i.src=u})}
+$('logo').addEventListener('change',async e=>{logoImg=e.target.files[0]?await loadImg(e.target.files[0]):null});
+// ---- quality score (same idea as the Python prototype): sharpness, exposure, colour, shape, resolution
+function quality(img){
+  const w0=img.naturalWidth,h0=img.naturalHeight,k=Math.min(1,320/Math.max(w0,h0)),w=Math.max(8,Math.round(w0*k)),h=Math.max(8,Math.round(h0*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);let sum=0,clip=0,sat=0;
+  for(let i=0;i<w*h;i++){const r=d[4*i],gg=d[4*i+1],b=d[4*i+2],l=.299*r+.587*gg+.114*b;g[i]=l;sum+=l;if(l<8||l>247)clip++;const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);sat+=mx?(mx-mn)/mx:0}
+  const n=w*h,mean=sum/n;let s1=0,s2=0,cnt=0;
+  for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++){const i=y*w+xx,v=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];s1+=v;s2+=v*v;cnt++}
+  const lap=s2/cnt-(s1/cnt)**2,sharp=Math.min(lap/150,1);
+  let expo=1-Math.min(Math.abs(mean-135)/135,1);expo*=1-Math.min(3*clip/n,1);
+  const color=Math.min((sat/n)/.25,1),ar=w0/h0,shape=1-Math.min(Math.abs(ar-1.4)/.8,1),res=Math.min(Math.min(w0,h0)/1000,1);
+  return .35*sharp+.30*expo+.10*color+.15*shape+.10*res;
+}
+function total(p){return p.q*(0.4+0.6*ROOM[p.room][1])}
+function autoPick(){if(heroManual&&hero>=0)return;let b=-1,bs=-1;photos.forEach((p,i)=>{const s=total(p);if(s>bs){bs=s;b=i}});hero=b}
+function renderGrid(){
+  const g=$('grid');g.innerHTML='';
+  photos.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='ph'+(i===hero?' sel':'');
+    const im=document.createElement('img');im.src=p.thumb;im.alt='';im.addEventListener('click',()=>{hero=i;heroManual=true;renderGrid();if(!$('result').classList.contains('hide'))make()});
+    const s=document.createElement('select');for(const k in ROOM){const o=document.createElement('option');o.value=k;o.textContent=ROOM[k][0];if(k===p.room)o.selected=true;s.appendChild(o)}
+    s.addEventListener('change',()=>{p.room=s.value;autoPick();renderGrid();if(!$('result').classList.contains('hide'))make()});
+    d.append(im,s);if(i===hero){const t=document.createElement('span');t.className='tag';t.textContent=heroManual?'رئيسية':'تلقائى';d.appendChild(t)}
+    g.appendChild(d)});
+}
+$('photos').addEventListener('change',async e=>{
+  const fs=[...e.target.files].slice(0,20);$('msg').textContent='';photos=[];heroManual=false;hero=-1;
+  for(const f of fs){try{const img=await loadImg(f);const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);photos.push({img,q:quality(img),room:'auto',thumb:c.toDataURL('image/jpeg',.7)})}catch(err){}}
+  autoPick();renderGrid();
+});
+// ---- brochure drawing
+function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+function fit(x,t,maxW,size,wt){let s=size;do{x.font=`${wt} ${s}px 'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif`;if(x.measureText(t).width<=maxW||s<=20)break;s-=2}while(true);return s}
+function cover(x,img,X,Y,W,H){const k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore()}
+function draw(cv,D){
+  const W=1240,H=1754,x=cv.getContext('2d'),rtl=D.lang==='ar',M=70,NAVY='#0b1f3a',GOLD='#d4af37',F="'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif";
+  const al=rtl?'right':'left',SX=o=>rtl?W-o:o,BX=(o,w)=>rtl?W-o-w:o;
+  x.direction=rtl?'rtl':'ltr';x.textBaseline='alphabetic';
+  x.fillStyle=NAVY;x.fillRect(0,0,W,H);
+  cover(x,D.hero,0,0,W,1000);
+  let g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'rgba(11,31,58,.6)');g.addColorStop(.25,'rgba(11,31,58,0)');g.addColorStop(.62,'rgba(11,31,58,0)');g.addColorStop(1,NAVY);x.fillStyle=g;x.fillRect(0,0,W,1000);
+  // header: company logo / personal logo / name
+  if(D.logo){const lh=150,lw=Math.min(D.logo.naturalWidth/D.logo.naturalHeight*lh,420),px=24;x.fillStyle='#fff';rr(x,BX(M-px/2*0,lw+px*2),50,lw+px*2,lh+px*2,22);x.fill();x.drawImage(D.logo,BX(M+px,lw),50+px,lw,lh)}
+  else{const t=D.acct==='company'?D.cname:D.bname;if(t){x.textAlign=al;x.fillStyle=GOLD;fit(x,t,700,54,700);x.fillText(t,SX(M),110)}}
+  if(D.acct==='company'&&D.tagline){x.textAlign=rtl?'left':'right';x.fillStyle='#fff';x.font=`400 30px ${F}`;x.fillText(D.tagline,rtl?M:W-M,100)}
+  // title
+  x.textAlign=al;x.fillStyle='#fff';let s=fit(x,D.title,W-2*M,84,800);x.fillText(D.title,SX(M),830);
+  x.fillStyle=GOLD;fit(x,D.subtitle,W-2*M,44,500);x.fillText(D.subtitle,SX(M),900);
+  // price box
+  const by=960,bh=190;x.strokeStyle=GOLD;x.lineWidth=3;x.fillStyle='rgba(212,175,55,.1)';rr(x,M,by,W-2*M,bh,34);x.fill();x.stroke();
+  x.fillStyle=GOLD;x.textAlign=al;const ps=fit(x,D.price,420,104,800);x.fillText(D.price,SX(M+40),by+bh/2+ps*0.36);
+  const pw=x.measureText(D.price).width,tx=M+40+pw+40;x.fillStyle='#fff';
+  fit(x,D.unit,460,40,600);x.fillText(D.unit,SX(tx),by+68);
+  x.fillStyle='rgba(255,255,255,.85)';fit(x,D.pnote||' ',460,30,400);x.fillText(D.pnote,SX(tx),by+112);fit(x,D.palt||' ',460,30,400);x.fillText(D.palt,SX(tx),by+152);
+  if(D.neg){const t=rtl?'قابل للتفاوض':'Negotiable';x.font=`700 32px ${F}`;const w=x.measureText(t).width+60;x.fillStyle=GOLD;rr(x,rtl?M+30:W-M-30-w,by+bh/2-32,w,64,32);x.fill();x.fillStyle=NAVY;x.textAlign='center';x.fillText(t,(rtl?M+30:W-M-30-w)+w/2,by+bh/2+11)}
+  // specs
+  const sp=D.specs.filter(a=>a[0]);let y=1230;
+  if(sp.length){const cw=(W-2*M)/sp.length;sp.forEach((a,i)=>{const cx=BX(M+i*cw,cw)+cw/2;x.fillStyle=GOLD;x.fillRect(BX(M+i*cw+8,cw-16),y,cw-16,3);x.textAlign='center';x.fillStyle='#fff';fit(x,a[0],cw-20,40,800);x.fillText(a[0],cx,y+58);x.fillStyle='rgba(255,255,255,.7)';x.font=`400 26px ${F}`;x.fillText(a[1],cx,y+98)})}
+  // features
+  y=1380;x.textAlign=al;D.feats.slice(0,5).forEach(f=>{x.fillStyle=GOLD;x.font=`400 20px ${F}`;x.fillText('◆',SX(M),y);x.fillStyle='#fff';fit(x,f,W-2*M-60,34,400);x.fillText(f,SX(M+46),y+2);y+=52});
+  // contact bar
+  const cy=H-150;x.fillStyle=GOLD;x.fillRect(0,cy,W,150);
+  x.fillStyle=NAVY;x.textAlign=rtl?'left':'right';x.direction='ltr';x.font=`800 68px ${F}`;x.fillText(D.phone,rtl?M:W-M,cy+92);
+  x.direction=rtl?'rtl':'ltr';x.textAlign=al;fit(x,D.cta,640,38,700);x.fillText(D.cta,SX(M),cy+66);
+  const sig=D.bname+(D.acct==='company'&&D.cname?' | '+D.cname:'');x.font=`400 32px ${F}`;x.fillText(sig,SX(M),cy+114);
+}
+// ---- minimal PDF writer: one A4 page holding the JPEG
+function makePdf(jpg,w,h){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);len+=u.length};
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj=(n,body)=>{offs[n]=len;put(`${n} 0 obj\n`);if(typeof body==='string')put(body);else body.forEach(p=>put(p));put('\nendobj\n')};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  obj(4,[`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`,jpg,'\nendstream']);
+  const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';obj(5,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  const xr=len;put(`xref\n0 6\n0000000000 65535 f \n`);for(let i=1;i<=5;i++)put(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  const out=new Uint8Array(len);let p=0;parts.forEach(u=>{out.set(u,p);p+=u.length});return out;
+}
+function cv2blob(cv,type,q){return new Promise(r=>cv.toBlob(r,type,q))}
+let lastPdf=null;
+function data(){
+  const L=$('lang').value,ar=L==='ar',kind=$('kind').value;
+  const dt=ar?(kind==='rent'?'شقة للإيجار':'شقة للبيع'):(kind==='rent'?'Apartment for rent':'Apartment for sale');
+  return{lang:L,acct:acct(),bname:$('bname').value.trim(),cname:$('cname').value.trim(),tagline:$('tagline').value.trim(),phone:$('phone').value.trim(),
+   title:$('title').value.trim()||dt,subtitle:$('subtitle').value.trim(),price:$('price').value.trim(),unit:$('unit').value.trim(),pnote:$('pnote').value.trim(),palt:$('palt').value.trim(),neg:$('neg').checked,
+   specs:[[$('s_area').value.trim(),ar?'المساحة':'Area'],[$('s_floor').value.trim(),ar?'الدور':'Floor'],[$('s_bed').value.trim(),ar?'غرف نوم':'Bedrooms'],[$('s_bath').value.trim(),ar?'حمام':'Baths'],[$('s_x1').value.trim(),''],[$('s_x2').value.trim(),'']],
+   feats:$('feats').value.split('\n').map(s=>s.trim()).filter(Boolean),cta:$('cta').value.trim()||(ar?'للمعاينة والحجز تواصل واتساب':'Contact me on WhatsApp to view')}
+}
+async function make(){
+  const D=data(),m=$('msg');m.textContent='';
+  if(!photos.length){m.textContent='اختار صورة واحدة على الأقل.';return}
+  if(!D.bname){m.textContent='اكتب اسمك.';return}
+  if(!/^[+0-9 ()-]{6,20}$/.test(D.phone)){m.textContent='اكتب رقمك أنت (أرقام بس).';return}
+  if(!D.price){m.textContent='اكتب السعر.';return}
+  if(D.acct==='company'&&!D.cname&&!logoImg){m.textContent='اكتب اسم الشركة أو ارفع اللوجو.';return}
+  autoPick();renderGrid();D.hero=photos[hero].img;D.logo=logoImg;
+  // x1/x2 specs without label: show value only
+  const cv=$('out');draw(cv,D);$('result').classList.remove('hide');
+  const jb=await cv2blob(cv,'image/jpeg',.92),jpg=new Uint8Array(await jb.arrayBuffer());lastPdf=makePdf(jpg,cv.width,cv.height);window.__pdfBytes=lastPdf.length;
+  $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('make').addEventListener('click',make);
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+$('dl').addEventListener('click',()=>{if(lastPdf)save(new Blob([lastPdf],{type:'application/pdf'}),'brochure.pdf')});
+$('png').addEventListener('click',async()=>{save(await cv2blob($('out'),'image/png'),'brochure.png')});
+$('share').addEventListener('click',async()=>{if(!lastPdf)return;const f=new File([lastPdf],'brochure.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{$('msg').textContent='المشاركة مش متاحة على المتصفح ده. استخدم حمّل PDF.'}});
+</script>
+</body></html>
