@@ -91,10 +91,10 @@ canvas#out{width:100%;height:auto;border-radius:10px;display:block;background:#0
 
 <section>
 <h2>3. الصور</h2>
-<label class="pick" for="photos">+ اختار صور الوحدة (لحد 20)</label>
+<label class="pick" for="photos">+ اختار صور الوحدة (لحد 10)</label>
 <input type="file" id="photos" accept="image/*" multiple class="vh">
 <div class="hint" id="pcount"></div>
-<div class="hint">تقدر تضيف صور على دفعات. الاختيار التلقائى بيفضّل الصورة الواضحة والمضيئة. حدد نوع الغرفة تحت كل صورة عشان يفضّل الريسبشن والواجهة، ودوس على أى صورة عشان تخليها الرئيسية.</div>
+<div class="hint">أول صورة بتبقى الغلاف تلقائى، ودوس على أى صورة تانية لو عايز تغيّر الغلاف. باقى الصور بتتطبع فى صفحات صور زيادة آخر البروشور. تقدر تضيف على دفعات.</div>
 <div class="grid" id="grid"></div>
 <button class="btn alt" id="clr" type="button" style="display:none">مسح كل الصور</button>
 </section>
@@ -113,7 +113,6 @@ canvas#out{width:100%;height:auto;border-radius:10px;display:block;background:#0
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const ROOM={auto:["بدون تحديد",0.7],living:["ريسبشن / واجهة",1],terrace:["تراس",0.85],bed:["غرفة نوم",0.7],dining:["سفرة",0.6],kitchen:["مطبخ",0.45],bath:["حمام",0.1],other:["أخرى",0.4]};
 // Field structure follows dubizzle Egypt's listing categories: purpose, property type,
 // area, rooms/baths, and detail fields (furnished, finishing, completion status, ownership,
 // payment, down payment, rental frequency, insurance). Every field is free text; lists are suggestions only.
@@ -152,7 +151,9 @@ function renderFields(){
 }
 (()=>{const sel=$('ptype');const gs={};PT.forEach((o,i)=>{(gs[o[0]]=gs[o[0]]||[]).push([i,o[1]])});for(const k in gs){const og=document.createElement('optgroup');og.label=GROUPS[k].n;gs[k].forEach(([i,t])=>{const op=document.createElement('option');op.value=i;op.textContent=t;og.appendChild(op)});sel.appendChild(og)}
  const ex=$('extras');for(let i=0;i<EXTRA;i++){const d=document.createElement('div');d.className='row';d.style.marginBottom='6px';d.innerHTML=`<div><input type="text" id="el${i}" placeholder="الاسم: مثال: المصعد"></div><div><input type="text" id="ev${i}" placeholder="القيمة: مثال: نعم"></div>`;ex.appendChild(d)}
- function ui(){$('typeOther').classList.toggle('hide',PT[+sel.value][1].indexOf('أخرى')!==0);$('purpOther').classList.toggle('hide',$('purpose').value!=='other');renderFields()}
+ const PPH={sale:{title:'فيلا للبيع',unit:'جنيه',pnote:'كاش أو تقسيط',palt:'مقدم 10% والباقى على 7 سنين'},rent:{title:'شقة مفروشة للإيجار',unit:'جنيه / شهر',pnote:'عقد سنة، الدفع شهر بشهر',palt:'عقد 6 شهور: 28,000 جنيه / شهر'},other:{title:'',unit:'',pnote:'',palt:''}};
+ function ph(){const p=PPH[$('purpose').value]||PPH.sale;['title','unit','pnote','palt'].forEach(k=>{$(k).placeholder=p[k]?'مثال: '+p[k]:''})}
+ function ui(){$('typeOther').classList.toggle('hide',PT[+sel.value][1].indexOf('أخرى')!==0);$('purpOther').classList.toggle('hide',$('purpose').value!=='other');ph();renderFields()}
  sel.addEventListener('change',ui);$('purpose').addEventListener('change',ui);ui()})();
 let photos=[],hero=-1,logoImg=null,heroManual=false;
 const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -168,33 +169,21 @@ async function loadSmall(file,max){
   c.getContext('2d').drawImage(src,0,0,c.width,c.height);if(src.close)src.close();return c}
 function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('bad image'));i.src=u})}
 $('logo').addEventListener('change',async e=>{logoImg=e.target.files[0]?await loadImg(e.target.files[0]):null});
-// ---- quality score (same idea as the Python prototype): sharpness, exposure, colour, shape, resolution
-function quality(img){
-  const w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height,k=Math.min(1,320/Math.max(w0,h0)),w=Math.max(8,Math.round(w0*k)),h=Math.max(8,Math.round(h0*k));
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);
-  const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);let sum=0,clip=0,sat=0;
-  for(let i=0;i<w*h;i++){const r=d[4*i],gg=d[4*i+1],b=d[4*i+2],l=.299*r+.587*gg+.114*b;g[i]=l;sum+=l;if(l<8||l>247)clip++;const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);sat+=mx?(mx-mn)/mx:0}
-  const n=w*h,mean=sum/n;let s1=0,s2=0,cnt=0;
-  for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++){const i=y*w+xx,v=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];s1+=v;s2+=v*v;cnt++}
-  const lap=s2/cnt-(s1/cnt)**2,sharp=Math.min(lap/150,1);
-  let expo=1-Math.min(Math.abs(mean-135)/135,1);expo*=1-Math.min(3*clip/n,1);
-  const color=Math.min((sat/n)/.25,1),ar=w0/h0,shape=1-Math.min(Math.abs(ar-1.4)/.8,1),res=Math.min(Math.min(w0,h0)/1000,1);
-  return .35*sharp+.30*expo+.10*color+.15*shape+.10*res;
-}
-function total(p){return p.q*(0.4+0.6*ROOM[p.room][1])}
-function autoPick(){if(heroManual&&hero>=0)return;let b=-1,bs=-1;photos.forEach((p,i)=>{const s=total(p);if(s>bs){bs=s;b=i}});hero=b}
+// ---- digits: accept Arabic-Indic (٠-٩ / ۰-۹) typed anywhere, draw Western with tight spacing
+function WD(s){return (s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
+function waNum(ph){let d=WD(ph).replace(/[^0-9]/g,'');if(d.indexOf('0020')===0)d=d.slice(2);if(d.indexOf('0')===0)d='20'+d.slice(1);return d}
+$('phone').addEventListener('input',()=>{const v=WD($('phone').value);if(v!==$('phone').value)$('phone').value=v});
+$('price').addEventListener('input',()=>{const d=WD($('price').value).replace(/[^0-9]/g,'');$('price').value=d?d.replace(/\B(?=(\d{3})+(?!\d))/g,','):''});
 function renderGrid(){
   const g=$('grid');g.innerHTML='';
   photos.forEach((p,i)=>{
     const d=document.createElement('div');d.className='ph'+(i===hero?' sel':'');
     const im=document.createElement('img');im.src=p.thumb;im.alt='';im.addEventListener('click',()=>{hero=i;heroManual=true;renderGrid();if(!$('result').classList.contains('hide'))make()});
-    const s=document.createElement('select');for(const k in ROOM){const o=document.createElement('option');o.value=k;o.textContent=ROOM[k][0];if(k===p.room)o.selected=true;s.appendChild(o)}
-    s.addEventListener('change',()=>{p.room=s.value;autoPick();renderGrid();if(!$('result').classList.contains('hide'))make()});
-    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','حذف الصورة');x.addEventListener('click',()=>{photos.splice(i,1);if(hero===i){hero=-1;heroManual=false}else if(hero>i)hero--;autoPick();renderGrid();updCount();if(!photos.length)$('result').classList.add('hide');else if(!$('result').classList.contains('hide'))make()});
-    d.append(im,s,x);if(i===hero){const t=document.createElement('span');t.className='tag';t.textContent=heroManual?'رئيسية':'تلقائى';d.appendChild(t)}
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','حذف الصورة');x.addEventListener('click',()=>{photos.splice(i,1);if(hero===i){hero=photos.length?0:-1;heroManual=false}else if(hero>i)hero--;renderGrid();updCount();if(!photos.length)$('result').classList.add('hide');else if(!$('result').classList.contains('hide'))make()});
+    d.append(im,x);if(i===hero){const t=document.createElement('span');t.className='tag';t.textContent='الغلاف';d.appendChild(t)}
     g.appendChild(d)});
 }
-const MAXP=20;
+const MAXP=10;
 function updCount(){$('pcount').textContent=photos.length?`${photos.length} من ${MAXP} صورة`:'';$('clr').style.display=photos.length?'block':'none'}
 $('photos').addEventListener('change',async e=>{
   const fs=[...e.target.files],m=$('msg');m.textContent='';let bad=0,skipped=0,done=0;
@@ -202,9 +191,9 @@ $('photos').addEventListener('change',async e=>{
     if(photos.length>=MAXP){skipped++;continue}
     $('pcount').textContent=`جارى تحميل الصور ${++done} من ${fs.length}...`;
     try{const c=await loadSmall(f,1600),t=document.createElement('canvas'),k=Math.min(1,240/Math.max(c.width,c.height));t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
-      photos.push({img:c,q:quality(c),room:'auto',thumb:t.toDataURL('image/jpeg',.7)})}catch(err){bad++}
+      photos.push({img:c,thumb:t.toDataURL('image/jpeg',.7)})}catch(err){bad++}
   }
-  e.target.value='';autoPick();renderGrid();updCount();
+  e.target.value='';if(hero<0&&photos.length)hero=0;renderGrid();updCount();
   const notes=[];if(skipped)notes.push(`وصلت للحد الأقصى ${MAXP} صورة، تم تجاهل ${skipped}.`);if(bad)notes.push(`${bad} صورة ماقدرتش أفتحها (جرّب JPG أو PNG).`);
   $('pcount').textContent+=notes.length?' | '+notes.join(' '):'';
   if(!$('result').classList.contains('hide')&&photos.length)make();
@@ -215,6 +204,7 @@ function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
 function fit(x,t,maxW,size,wt){let s=size;do{x.font=`${wt} ${s}px 'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif`;if(x.measureText(t).width<=maxW||s<=20)break;s-=2}while(true);return s}
 function cover(x,img,X,Y,W,H){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.max(W/iw,H/ih),w=iw*k,h=ih*k;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore()}
 function draw(cv,D){
+  D=Object.assign({},D,{title:WD(D.title),subtitle:WD(D.subtitle),price:WD(D.price),unit:WD(D.unit),pnote:WD(D.pnote),palt:WD(D.palt),negtxt:WD(D.negtxt),cta:WD(D.cta),bname:WD(D.bname),cname:WD(D.cname),tagline:WD(D.tagline),phone:WD(D.phone),specs:D.specs.map(a=>[WD(a[0]),WD(a[1])]),feats:D.feats.map(WD)});
   const W=1240,H=1754,x=cv.getContext('2d'),rtl=D.lang==='ar',M=70,NAVY='#0b1f3a',GOLD='#d4af37',F="'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif";
   const al=rtl?'right':'left',SX=o=>rtl?W-o:o,BX=(o,w)=>rtl?W-o-w:o;
   x.direction=rtl?'rtl':'ltr';x.textBaseline='alphabetic';
@@ -249,19 +239,38 @@ function draw(cv,D){
   x.direction=rtl?'rtl':'ltr';x.textAlign=al;if(D.cta){fit(x,D.cta,640,38,700);x.fillText(D.cta,SX(M),cy+66)}
   const sig=D.bname+(D.acct==='company'&&D.cname?' | '+D.cname:'');x.font=`400 32px ${F}`;x.fillText(sig,SX(M),D.cta?cy+114:cy+90);
 }
-// ---- minimal PDF writer: one A4 page holding the JPEG
-function makePdf(jpg,w,h){
+// ---- extra photo pages: clean grid of the photos that are not the cover
+function drawGrid(cv,list,D){
+  const W=1240,H=1754,x=cv.getContext('2d'),rtl=D.lang==='ar',M=70,NAVY='#0b1f3a',GOLD='#d4af37',F="'Segoe UI',Tahoma,'Noto Sans Arabic','Noto Kufi Arabic',Arial,sans-serif";
+  const al=rtl?'right':'left',SX=o=>rtl?W-o:o;
+  x.fillStyle=NAVY;x.fillRect(0,0,W,H);x.textBaseline='alphabetic';x.direction=rtl?'rtl':'ltr';
+  x.textAlign=al;x.fillStyle=GOLD;x.font=`800 54px ${F}`;x.fillText(rtl?'صور الوحدة':'Unit photos',SX(M),130);
+  x.strokeStyle=GOLD;x.lineWidth=3;x.beginPath();x.moveTo(M,160);x.lineTo(W-M,160);x.stroke();
+  const gap=24,top=200,bot=170,cw=(W-2*M-gap)/2,rh=(H-top-bot-2*gap)/3;
+  list.forEach((p,i)=>{const col=i%2,row=(i-col)/2,Y=top+row*(rh+gap),X=rtl?W-M-cw-col*(cw+gap):M+col*(cw+gap);
+    x.save();rr(x,X,Y,cw,rh,18);x.clip();cover(x,p.img,X,Y,cw,rh);x.restore();
+    x.strokeStyle='rgba(212,175,55,.4)';x.lineWidth=2;rr(x,X,Y,cw,rh,18);x.stroke()});
+  const cy=H-150;x.fillStyle=GOLD;x.fillRect(0,cy,W,150);
+  x.fillStyle=NAVY;x.textAlign=rtl?'left':'right';x.direction='ltr';x.font=`800 60px ${F}`;x.fillText(WD(D.phone),rtl?M:W-M,cy+92);
+  x.direction=rtl?'rtl':'ltr';x.textAlign=al;const sig=WD(D.bname)+(D.acct==='company'&&D.cname?' | '+WD(D.cname):'');x.font=`400 32px ${F}`;x.fillText(sig,SX(M),cy+90);
+}
+// ---- minimal PDF writer: A4 pages, each holding a JPEG, with a WhatsApp link over the contact bar
+function makePdf(pages,link){
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;
   const put=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);len+=u.length};
   put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
   const obj=(n,body)=>{offs[n]=len;put(`${n} 0 obj\n`);if(typeof body==='string')put(body);else body.forEach(p=>put(p));put('\nendobj\n')};
+  const n=pages.length,pg=i=>3+i,im=i=>3+n+i,cs=i=>3+2*n+i,an=i=>3+3*n+i,total=link?3+4*n-1:3+3*n-1;
   obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
-  obj(4,[`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`,jpg,'\nendstream']);
-  const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';obj(5,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
-  const xr=len;put(`xref\n0 6\n0000000000 65535 f \n`);for(let i=1;i<=5;i++)put(String(offs[i]).padStart(10,'0')+' 00000 n \n');
-  put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  obj(2,`<< /Type /Pages /Kids [${pages.map((_,i)=>pg(i)+' 0 R').join(' ')}] /Count ${n} >>`);
+  pages.forEach((p,i)=>{
+    obj(pg(i),`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im${i} ${im(i)} 0 R >> >>${link?` /Annots [${an(i)} 0 R]`:''} /Contents ${cs(i)} 0 R >>`);
+    obj(im(i),[`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.d.length} >>\nstream\n`,p.d,'\nendstream']);
+    const c=`q 595.28 0 0 841.89 0 0 cm /Im${i} Do Q`;obj(cs(i),`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+    if(link)obj(an(i),`<< /Type /Annot /Subtype /Link /Rect [0 0 595.28 72] /Border [0 0 0] /A << /S /URI /URI (${link}) >> >>`);
+  });
+  const xr=len;put(`xref\n0 ${total+1}\n0000000000 65535 f \n`);for(let i=1;i<=total;i++)put(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  put(`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
   const out=new Uint8Array(len);let p=0;parts.forEach(u=>{out.set(u,p);p+=u.length});return out;
 }
 function cv2blob(cv,type,q){return new Promise(r=>cv.toBlob(r,type,q))}
@@ -282,10 +291,16 @@ async function make(){
   if(!D.bname){m.textContent='اكتب اسمك.';return}
   if(!/^[+0-9 ()-]{6,20}$/.test(D.phone)){m.textContent='اكتب رقمك أنت (أرقام بس).';return}
   if(D.acct==='company'&&!D.cname&&!logoImg){m.textContent='اكتب اسم الشركة أو ارفع اللوجو.';return}
-  autoPick();renderGrid();D.hero=photos[hero].img;D.logo=logoImg;
-  // x1/x2 specs without label: show value only
+  // one number only: block any other Egyptian mobile typed in any text field
+  const selfIntl=waNum(D.phone),scan=[['العنوان',D.title],['الموقع',D.subtitle],['السعر',D.price],['وحدة السعر',D.unit],['ملاحظة السعر',D.pnote],['السعر التانى',D.palt],['العلامة جنب السعر',D.negtxt],['سطر التواصل',D.cta],['الاسم',D.bname],['اسم الشركة',D.cname],['الشعار المكتوب',D.tagline],['المميزات',$('feats').value]];
+  document.querySelectorAll('#specs input,#dets input,#extras input').forEach(e=>{if(e.value)scan.push(['المواصفات',e.value])});
+  for(const s of scan){const hits=(WD(s[1]).replace(/[^0-9]/g,'').match(/01[0-9]{9}/g)||[]);for(const h of hits){if(waNum(h)!==selfIntl){m.textContent=`فيه رقم تليفون تانى مكتوب فى «${s[0]}». البروشور بيظهر رقمك أنت بس، شيل الرقم التانى.`;return}}}
+  if(hero<0||hero>=photos.length)hero=0;D.hero=photos[hero].img;D.logo=logoImg;
   const cv=$('out');draw(cv,D);$('result').classList.remove('hide');
-  const jb=await cv2blob(cv,'image/jpeg',.92),jpg=new Uint8Array(await jb.arrayBuffer());lastPdf=makePdf(jpg,cv.width,cv.height);window.__pdfBytes=lastPdf.length;
+  const pages=[],jb=await cv2blob(cv,'image/jpeg',.92);pages.push({d:new Uint8Array(await jb.arrayBuffer()),w:cv.width,h:cv.height});
+  const rest=photos.filter((_,i)=>i!==hero);
+  for(let s=0;s<rest.length;s+=6){const gc=document.createElement('canvas');gc.width=1240;gc.height=1754;drawGrid(gc,rest.slice(s,s+6),D);const gb=await cv2blob(gc,'image/jpeg',.9);pages.push({d:new Uint8Array(await gb.arrayBuffer()),w:1240,h:1754})}
+  lastPdf=makePdf(pages,'https://wa.me/'+selfIntl);window.__pdfBytes=lastPdf.length;
   $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 $('make').addEventListener('click',make);
