@@ -124,7 +124,7 @@ body[data-ui] input,body[data-ui] textarea,body[data-ui] select,body[data-ui] .s
 <div class="h1credit">TAREK GALAL</div>
 </header>
 <div class="sub">صورة + بيانات الوحدة + رقمك أنت بس = بروشور PDF جاهز للإرسال.</div>
-<div class="priv">الصور والبيانات بتفضل على موبايلك وبتتعالج جوه المتصفح. مفيش حاجة بتترفع أو بتتخزن على أى سيرفر. ماتحطش رقم المالك أو بيانات العميل.</div>
+<div class="priv">الصور والبيانات بتفضل على موبايلك وبتتعالج جوه المتصفح. مفيش حاجة من بياناتك أو صورك بتترفع أو بتتخزن على أى سيرفر. بنعدّ بس عدد الزيارات بشكل مجهول تمامًا، من غير أسماء ولا أى بيانات شخصية. ماتحطش رقم المالك أو بيانات العميل.</div>
 
 <section>
 <h2>1. الحساب</h2>
@@ -240,7 +240,7 @@ body[data-ui] input,body[data-ui] textarea,body[data-ui] select,body[data-ui] .s
 
 <section>
 <h2>4. البروشور</h2>
-<button class="btn" id="make" type="button">اعمل البروشور والصور</button>
+<button class="btn" id="make" type="button" data-goatcounter-click="make-brochure" data-goatcounter-title="اعمل البروشور">اعمل البروشور والصور</button>
 <button class="btn alt" id="saveU" type="button">احفظ الوحدة دى (على موبايلك)</button>
 <div class="hint" id="saveMsg"></div>
 <div class="msg" id="msg"></div>
@@ -880,5 +880,14 @@ $('adtext').addEventListener('paste',()=>setTimeout(()=>$('parse').click(),80));
 ['purpose','ptype','theme','lang'].forEach(k=>{const v=LS.get('bz_last_'+k);if(v&&$(k).querySelector('[value="'+v+'"]'))$(k).value=v;$(k).addEventListener('change',()=>LS.set('bz_last_'+k,$(k).value))});
 {const w=LS.get('bz_last_wm');if(w)$('wm').checked=w==='1';$('wm').addEventListener('change',()=>LS.set('bz_last_wm',$('wm').checked?'1':'0'))}
 $('purpose').dispatchEvent(new Event('change'));
+</script>
+<script>
+(function(){try{
+if(/[?&]test=1/.test(location.search)&&window.localStorage)localStorage.setItem('bz_test','1');
+if(/[?&](test|cb)=/.test(location.search)||(window.localStorage&&localStorage.getItem('bz_test')==='1'))return;
+var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+s.setAttribute('data-goatcounter','https://brokerz.goatcounter.com/count');
+document.body.appendChild(s);
+}catch(e){}})();
 </script>
 </body></html>
