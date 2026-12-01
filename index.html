@@ -56,7 +56,7 @@ canvas#out,canvas#soc{width:100%;height:auto;border-radius:10px;display:block;ba
 .hide{display:none}
 .tap{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.tap button{padding:6px 13px;border-radius:16px;border:1px solid #2b4a75;background:transparent;color:#fff;font-size:14px}.tap button.on{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.12)}
 details#more{margin-top:12px;border:1px solid #2b4a75;border-radius:12px;padding:4px 12px 12px}details#more summary{cursor:pointer;color:var(--gold);font-weight:700;padding:10px 0}
-.mic{position:absolute;inset-inline-end:6px;top:6px;width:34px;height:34px;border-radius:17px;border:1px solid var(--gold);background:#0b1f3a;color:var(--gold);font-size:16px;padding:0}.mic.rec{background:#a33;color:#fff}.mw{position:relative}
+
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips .btn{flex:1;min-width:30%;margin-top:8px;padding:12px 6px;font-size:14px}
 .unit{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #2b4a75;border-radius:10px;margin-top:8px}.unit .nm{flex:1;font-size:14px;overflow:hidden}.unit .nm small{display:block;color:var(--mut);font-size:11px}.unit button{padding:8px 10px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:13px}.unit button.del{border-color:#a55;color:#f99}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
@@ -221,7 +221,7 @@ const FD={area:['المساحة','120 م²'],floor:['الدور','3'],beds:['غ�
  height:['ارتفاع السقف','6 م'],power:['الكهرباء','3 فاز'],rooms:['عدد الغرف','4'],units:['عدد الوحدات','12'],front:['عدد الواجهات','2'],street:['عرض الشارع','12 م'],landuse:['نوع الأرض','سكنية'],
  view:['الإطلالة','جاردن'],furnished:['مفروش','نعم'],finish:['التشطيب','سوبر لوكس'],completion:['حالة العقار','جاهز'],ownership:['الملكية','أولى'],payment:['طريقة الدفع','كاش أو تقسيط'],
  down:['المقدم','10%'],freq:['مدة الإيجار','شهرى'],insurance:['التأمين','شهر'],deposit:['الوديعة','']};
-const SUG={furnished:['نعم','لا','جزئى'],finish:['سوبر لوكس','لوكس','نص تشطيب','بدون تشطيب','تشطيب كامل'],completion:['جاهز','تحت الإنشاء'],ownership:['أولى','إعادة بيع'],payment:['كاش','تقسيط','كاش أو تقسيط'],freq:['شهرى','سنوى','يومى'],landuse:['سكنية','زراعية','تجارية','صناعية','أى استخدام']};
+const SUG={furnished:['نعم','لا','جزئى'],finish:['سوبر لوكس','لوكس','نص تشطيب','بدون تشطيب','تشطيب كامل','تشطيب شركة'],completion:['جاهز','تحت الإنشاء'],ownership:['أولى','إعادة بيع'],payment:['كاش','تقسيط','كاش أو تقسيط'],freq:['شهرى','سنوى','يومى'],landuse:['سكنية','زراعية','تجارية','صناعية','أى استخدام']};
 const DS={sale:['completion','ownership'],rent:['insurance','deposit'],other:[]};
 const GROUPS={
  res:{n:'سكنى',spec:['area','floor','beds','baths'],det:['furnished','finish','view','@p']},
@@ -792,13 +792,6 @@ function allFiles(){const f=[];if(lastPdf)f.push(new File([lastPdf],fname('pdf')
 $('dlAll').addEventListener('click',async()=>{const fs=allFiles();for(const f of fs){save(f,f.name);await new Promise(r=>setTimeout(r,700))}});
 $('shAll').addEventListener('click',async()=>{const fs=allFiles();if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs})}catch(e){}}else{$('msg').textContent='المشاركة مش متاحة على المتصفح ده. استخدم حمّل الكل.'}});
 $('adtext').addEventListener('paste',()=>setTimeout(()=>$('parse').click(),80));
-(()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
-  const add=(id,nl)=>{const el=$(id);if(!el)return;const w=document.createElement('div');w.className='mw';el.parentNode.insertBefore(w,el);w.appendChild(el);const b=document.createElement('button');b.type='button';b.className='mic';b.textContent='🎤';b.setAttribute('aria-label','إملاء بالصوت');w.appendChild(b);let r=null;
-    b.addEventListener('click',()=>{if(r){r.stop();return}r=new SR();r.lang='ar-EG';r.interimResults=false;r.continuous=false;b.classList.add('rec');
-      r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ').trim();if(t){el.value=(el.value?el.value+(nl?'\n':' '):'')+t;el.dispatchEvent(new Event('input'))}};
-      r.onend=()=>{b.classList.remove('rec');r=null};r.onerror=()=>{b.classList.remove('rec');r=null};try{r.start()}catch(e){b.classList.remove('rec');r=null}})};
-  add('adtext');add('title');add('subtitle');add('feats',true);
-  const n=document.createElement('div');n.className='hint';n.textContent='🎤 زرار الميكروفون بيستخدم خدمة التعرف على الصوت اللى فى موبايلك (جوجل أو أبل)، وممكن الصوت يتعالج عندهم. لو مش عايز، اكتب بإيدك.';$('subtitle').closest('.mw').after(n)})();
 ['purpose','ptype','theme','lang'].forEach(k=>{const v=LS.get('bz_last_'+k);if(v&&$(k).querySelector('[value="'+v+'"]'))$(k).value=v;$(k).addEventListener('change',()=>LS.set('bz_last_'+k,$(k).value))});
 {const w=LS.get('bz_last_wm');if(w)$('wm').checked=w==='1';$('wm').addEventListener('change',()=>LS.set('bz_last_wm',$('wm').checked?'1':'0'))}
 $('purpose').dispatchEvent(new Event('change'));
