@@ -514,7 +514,7 @@ function draw(cv,D){
   // specs
   if(sp.length){const cw=(W-2*M)/sp.length;sp.forEach((a,i)=>{const cx=BX(M+i*cw,cw)+cw/2;x.fillStyle=GOLD;x.fillRect(BX(M+i*cw+8,cw-16),specsY,cw-16,3);x.textAlign='center';x.fillStyle=C.tx;fit(x,a[0],cw-20,40,800);x.fillText(a[0],cx,specsY+58);if(a[1]){x.fillStyle=C.mut;x.font=`400 26px ${F}`;x.fillText(a[1],cx,specsY+98)}})}
   // features (capped to the space left above the contact bar)
-  let y=featY;const maxF=Math.max(2,Math.min(6,Math.floor((1588-featY)/44)));x.textAlign=al;D.feats.slice(0,maxF).forEach(f=>{x.fillStyle=GOLD;x.font=`400 18px ${F}`;x.fillText('◆',SX(M),y);x.fillStyle=C.tx;fit(x,f,W-2*M-60,32,400);x.fillText(f,SX(M+44),y+2);y+=44});
+  let y=featY;{const av=1588-featY,n=Math.min(D.feats.length,10),lh=n?Math.max(26,Math.min(44,Math.floor(av/n))):44;x.textAlign=al;D.feats.slice(0,Math.max(2,Math.floor(av/lh))).forEach(f=>{const fs=lh>=40?18:lh>=33?16:14;x.fillStyle=GOLD;x.font=`400 ${fs}px ${F}`;x.fillText('◆',SX(M),y);x.fillStyle=C.tx;fit(x,f,W-2*M-60,lh>=40?32:lh>=33?28:24,400);x.fillText(f,SX(M+44),y+2);y+=lh});}
   }
   // contact bar
   const cy=H-150;x.fillStyle=GOLD;x.fillRect(0,cy,W,150);
@@ -582,7 +582,7 @@ function drawDetails(cv,D){
   // specs
   if(sp.length){const cw=(W-2*M)/sp.length;sp.forEach((a,i)=>{const cx=BX(M+i*cw,cw)+cw/2;x.fillStyle=GOLD;x.fillRect(BX(M+i*cw+8,cw-16),specsY,cw-16,3);x.textAlign='center';x.fillStyle=C.tx;fit(x,a[0],cw-20,40,800);x.fillText(a[0],cx,specsY+58);if(a[1]){x.fillStyle=C.mut;x.font=`400 26px ${F}`;x.fillText(a[1],cx,specsY+98)}})}
   // features (capped to the space left above the contact bar)
-  let y=featY;const maxF=Math.max(2,Math.min(6,Math.floor((1588-featY)/54)));x.textAlign=al;D.feats.slice(0,maxF).forEach(f=>{x.fillStyle=GOLD;x.font=`400 18px ${F}`;x.fillText('◆',SX(M),y);x.fillStyle=C.tx;fit(x,f,W-2*M-60,32,400);x.fillText(f,SX(M+44),y+2);y+=44});
+  let y=featY;{const av=1588-featY,n=Math.min(D.feats.length,10),lh=n?Math.max(26,Math.min(54,Math.floor(av/n))):54;x.textAlign=al;D.feats.slice(0,Math.max(2,Math.floor(av/lh))).forEach(f=>{const fs=lh>=40?18:lh>=33?16:14;x.fillStyle=GOLD;x.font=`400 ${fs}px ${F}`;x.fillText('◆',SX(M),y);x.fillStyle=C.tx;fit(x,f,W-2*M-60,lh>=40?32:lh>=33?28:24,400);x.fillText(f,SX(M+44),y+2);y+=lh});}
   {const top=y+34,hh=1560-top;if(hh>240){x.save();rr(x,M,top,W-2*M,hh,24);x.clip();cover(x,D.hero,M,top,W-2*M,hh);x.restore();x.strokeStyle=C.line;x.lineWidth=2;rr(x,M,top,W-2*M,hh,24);x.stroke()}}
   // contact bar
   const cy=H-150;x.fillStyle=GOLD;x.fillRect(0,cy,W,150);
