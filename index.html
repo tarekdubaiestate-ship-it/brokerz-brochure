@@ -62,8 +62,47 @@ details#more{margin-top:12px;border:1px solid #2b4a75;border-radius:12px;padding
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .ph .x{position:absolute;top:4px;inset-inline-end:4px;width:26px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:26px;padding:0}
 </style>
+<style>
+/* واجهة ورق فاخر: الخلفية كريمى والكروت بيضاء، والهيدر واللمسات دهبى */
+body[data-ui="a"]{--bg:#f6f2ea;--card:#ffffff;--tx:#14243c;--mut:#6b7a90;background:#f6f2ea;color:#14243c}
+body[data-ui="a"] .wrap{padding:14px 14px 70px}
+body[data-ui="a"] .brandbar{background:linear-gradient(120deg,#b8932e,#d4af37 45%,#efd98d);border-radius:18px;box-shadow:0 10px 26px rgba(184,147,46,.25);border:1px solid rgba(255,255,255,.5);padding:18px 18px 12px}
+body[data-ui="a"] .brandname{letter-spacing:.6px}
+body[data-ui="a"] .sub{color:#6b7a90;font-size:13.5px}
+body[data-ui="a"] .priv{background:#fffaf0;border:1px solid #ecdcb2;color:#4d452f;border-radius:14px}
+body[data-ui="a"] section{background:#fff;border:1px solid #ece3d2;border-radius:20px;padding:16px;box-shadow:0 10px 26px rgba(11,31,58,.055)}
+body[data-ui="a"] h2{color:#0b1f3a;font-size:17px;font-weight:800;padding-inline-start:12px;border-inline-start:4px solid #d4af37;line-height:1.35;margin-bottom:12px}
+body[data-ui="a"] label{color:#5f6f86;font-size:13px;margin-top:12px}
+body[data-ui="a"] input[type=text],body[data-ui="a"] input[type=tel],body[data-ui="a"] textarea,body[data-ui="a"] select{background:#fbf8f2;border:1px solid #e4dac6;color:#14243c;border-radius:12px;padding:13px}
+body[data-ui="a"] input::placeholder,body[data-ui="a"] textarea::placeholder{color:#a9a08c}
+body[data-ui="a"] input:focus,body[data-ui="a"] textarea:focus,body[data-ui="a"] select:focus{outline:0;border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.18);background:#fff}
+body[data-ui="a"] .seg label{background:#fbf8f2;border:1px solid #e4dac6;color:#3c4c64;border-radius:12px}
+body[data-ui="a"] .seg label:has(input:checked){border-color:#d4af37;background:rgba(212,175,55,.14);color:#0b1f3a;font-weight:800}
+body[data-ui="a"] .seg input:checked+span{color:#0b1f3a;font-weight:800}
+body[data-ui="a"] .btn{background:linear-gradient(120deg,#c8a13a,#e3c766);color:#0b1f3a;border-radius:14px;box-shadow:0 8px 20px rgba(196,157,58,.28)}
+body[data-ui="a"] .btn.alt{background:#fff;color:#8a6d1f;border:1.5px solid #d9c68b;box-shadow:none}
+body[data-ui="a"] .pick{border:2px dashed #d9c68b;background:#fffdf7;color:#8a6d1f;border-radius:14px}
+body[data-ui="a"] .tap button{border:1px solid #e4dac6;background:#fff;color:#3c4c64;border-radius:18px;padding:8px 14px}
+body[data-ui="a"] .tap button.on{border-color:#d4af37;background:rgba(212,175,55,.16);color:#0b1f3a;font-weight:700}
+body[data-ui="a"] .amen label{border:1px solid #e4dac6;background:#fbf8f2;color:#22334b}
+body[data-ui="a"] details#more{border:1px solid #ece3d2;background:#fffdf8;border-radius:14px}
+body[data-ui="a"] details#more summary{color:#8a6d1f}
+body[data-ui="a"] .hint{color:#7b8798}
+body[data-ui="a"] .unit{border:1px solid #e4dac6;background:#fbf8f2;color:#22334b}
+body[data-ui="a"] .unit .nm small{color:#7b8798}
+body[data-ui="a"] .msg{color:#b4232b}
+body[data-ui="a"] .ph{background:#efe9dd}
+body[data-ui="a"] .ph select{background:#fff;color:#14243c;border-top:1px solid #e4dac6}
+body[data-ui="a"] canvas#out,body[data-ui="a"] canvas#soc{background:#0b1f3a}
+body[data-ui="a"] .chips .btn{margin-top:10px}
+/* shared polish for all three */
+body[data-ui] .btn{transition:transform .06s ease}
+body[data-ui] .btn:active{transform:translateY(1px)}
+body[data-ui] input,body[data-ui] textarea,body[data-ui] select,body[data-ui] .seg label,body[data-ui] .tap button,body[data-ui] .amen label{transition:border-color .15s,background .15s,box-shadow .15s}
+
+</style>
 </head>
-<body><div class="wrap">
+<body data-ui="a"><div class="wrap">
 <header class="brandbar">
 <div class="brandrow"><span class="brandname">Brokerz</span><span class="brandsub">مولد بروشور الوحدات</span></div>
 <div class="brandcredit">من تطوير <b>طارق جلال</b></div>
