@@ -406,6 +406,7 @@ function parseAd(){
   if((ti===10||ti===7)&&(mmV=a.slice(0,260).match(/(توين|تاون)\s*هاوس/)))ti=mmV[1]==='توين'?8:9;
   if(ti===5&&/فيلا/.test(head)&&!/شق[ةه]\s*فندق|فندق[يه]+\s*شق/.test(head))ti=7;
   if([11,12,13,14,21].includes(ti)&&/(?:غرف(?:ه|ات)?\s*نوم|\d\s*غرف|غرفتين)/.test(a))ti=0;
+  if(ti<0)ti=0;
   if(ti>=0){$('ptype').value=String(ti);$('ptype').dispatchEvent(new Event('change'))}
   const setF=(id,v)=>{const e=$('f_'+id);if(e&&v!==''&&v!=null){e.value=String(v);e.dispatchEvent(new Event('input'));return true}return false};
   const setIf=(id,v)=>{const e=$(id);if(e&&v!==''&&v!=null){e.value=String(v);e.dispatchEvent(new Event('input'));return true}return false};
@@ -520,6 +521,7 @@ function parseAd(){
    if($('purpose').value==='sale'&&!isLand&&PC>0&&PC<200000){clr('pCash');bad.push('السعر ('+PC+') صغير جدا لعقار للبيع، ممكن يكون إيجار')}
    const Y=N('pYr');if(Y&&Y<1000){clr('pYr');bad.push('القسط السنوى ('+Y+') رقم صغير جدا')}
    const Mo=N('pMo');if(Mo&&Mo<300&&paymode()==='inst'){clr('pMo');bad.push('القسط الشهرى ('+Mo+') رقم صغير جدا')}
+   if(/(?:ذا\s*سباين|the\s*spine)/i.test(a)&&!/نوم|غرف|حمام/.test(a)&&/تبدا من|مشروع|مجتمع|مدينه/.test(a)){bad.push('إعلان مش وحدة (دعاية مشروع)');['pCash','pTotal','pDown','pRem'].forEach(k=>{const e=$(k);if(e){e.value='';e.dispatchEvent(new Event('input'))}})}
    if(bad.length)(window.__pw=window.__pw||[]).push('راجع الأرقام: '+bad.join('، ')+'. الخانة اتفضت أو لازم تتراجع بايدك.');
    const sp=a.match(/\|\s*المساحه\s*(\d[\d,]*)\s*\|/);if(sp&&!isLand){const sv=sp[1].replace(/,/g,''),av=String(N('f_area')),lv=String(N('f_land'));if(sv!==av&&sv!==lv)(window.__pw=window.__pw||[]).push('راجع الأرقام: مساحة جدول الإعلان ('+sv+' م²) مختلفة عن المساحة المقروءة من النص ('+av+' م²).')}}
   const warns=[...(window.__pw||[])];
