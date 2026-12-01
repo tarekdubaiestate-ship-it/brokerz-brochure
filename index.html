@@ -419,9 +419,11 @@ function parseAd(){
   let areaAlt=[];
   if(areaCands.length){areaCands.sort((x,y)=>y[1]-x[1]||x[2]-y[2]);setF('area',areaCands[0][0]+' م²');const vals=[...new Set(areaCands.map(c=>c[0]))];areaAlt=vals.filter(v=>v!==areaCands[0][0])}
   else if(landM)setF('area',landM[1]+' م²');
-  if(mm=a.match(/(?:الدور|الطابق|دور|طابق)\s+(الارضي|ارضي|الاول|التاني|الثاني|التالت|الثالث|الرابع|الخامس|السادس|السابع|التامن|الثامن|التاسع|العاشر)/))setF('floor',ORD[mm[1]]);
-  else if(mm=a.match(/(?:الدور|الطابق|دور|طابق)\s*(\d+)/))setF('floor',mm[1]);
-  if(mm=a.match(/غرف\s*النوم\s*[:=]?\s*(\d+)/))setF('beds',num(mm[1]));else if((mm=a.match(new RegExp('(?<![\\d,.])'+NW+'\\s*(?:غرف(?:ه|ات)?(?:\\s*نوم)?|اوض(?:\\s*نوم)?|نوم)')))&&num(mm[1])<=20)setF('beds',num(mm[1]));else if(/غرفتين|غرفتان/.test(a))setF('beds',2);else if(/غرفه\s*واحده|غرفه\s*نوم/.test(a))setF('beds',1);
+  {const FW={ارضي:'الأرضى',اول:1,تاني:2,ثاني:2,تالت:3,ثالث:3,رابع:4,خامس:5,سادس:6,سابع:7,تامن:8,ثامن:8,تاسع:9,عاشر:10};
+  if(mm=a.match(/(?:الدور|الطابق|دور|طابق)[\s:=*]*(?:متكرر[\s:=*]*)?[({\[]?\s*(?:ال)?(ارضي|اول|ثاني|تاني|ثالث|تالت|رابع|خامس|سادس|سابع|ثامن|تامن|تاسع|عاشر)(?![ء-ي])/))setF('floor',FW[mm[1]]);
+  else if(mm=a.match(/(?:الدور|الطابق|دور|طابق)[\s:=*]*(?:متكرر[\s:=*]*)?[({\[]?\s*(\d+)/))setF('floor',mm[1]);
+  else if(/(?<![ء-ي])ارضي(?![ء-ي])/.test(a))setF('floor','الأرضى')}
+  if(mm=a.match(/(?:غرف\s*النوم|عدد\s*(?:ال)?غرف)\s*[:=]?\s*(\d+)/))setF('beds',num(mm[1]));else if((mm=a.match(new RegExp('(?<![\\d,.a-zA-Z])'+NW+'\\s*(?:غرف(?:ه|ات)?(?:\\s*نوم)?|اوض(?:\\s*نوم)?|نوم)')))&&num(mm[1])<=20)setF('beds',num(mm[1]));else if(/غرفتين|غرفتان/.test(a))setF('beds',2);else if(/غرفه\s*واحده|غرفه\s*نوم/.test(a))setF('beds',1);
   if(mm=a.match(/الحمام(?:ات)?\s*[:=]?\s*(\d+)/))setF('baths',num(mm[1]));else if(mm=a.match(new RegExp(NW+'\\s*حمام(?!ات?\\s*سباحه)(?:ات)?')))setF('baths',num(mm[1]));else if(/حمامين|حمامان/.test(a))setF('baths',2);else if(/حمام(?!ات?\s*سباحه)(?!\s*سباحه)/.test(a))setF('baths',1);
   if(mm=a.match(/(\d+)\s*(?:سرير)/)){}  
   if(mm=a.match(/ارتفاع\s*(?:السقف)?[^\d]{0,6}(\d+(?:\.\d+)?)/))setF('height',mm[1]+' م');
@@ -443,22 +445,24 @@ function parseAd(){
   if(curP==='sale'){
     document.querySelector('input[name=paymode][value='+(isInst?'inst':'cash')+']').checked=true;pm();
     if(isInst){
-      let downV=0;
+      let downV=0,remExp=false;
       if((mm=a.match(new RegExp('مقدم[\\s:=]*(?:(?:بقيمه|بمبلغ|مبلغ|قيمه)\\s*[:=]?\\s*)?(\\d+)\\s*%[^\\d]{0,10}(\\d[\\d,]{2,})\\s*(مليون|الف|ألف)?')))&&(mm[2].replace(/,/g,'').length>=4||mm[3])){downV=parseInt(mm[2].replace(/,/g,''))*MULT(mm[2],mm[3]);setIf('pDown',FMT(downV))}
       else if(mm=a.match(new RegExp('مقدم[\\s:=]*(?:(?:بقيمه|بمبلغ|مبلغ|قيمه)\\s*[:=]?\\s*)?(\\d[\\d,]*)(?![\\d,])(?!\\s*%)\\s*(مليون|الف|ألف)?'))){downV=parseInt(mm[1].replace(/,/g,''))*MULT(mm[1],mm[2]);setIf('pDown',FMT(downV))}
       else if(mm=a.match(/مقدم[\s:=]*(\d+)\s*%/)){$('pDown').value=mm[1]+'%'}
       if(!downV&&(mm=a.match(new RegExp('(?:ي|ت)?دفع[^\\d]{0,14}'+MONEYR)))){downV=parseInt(mm[1].replace(/,/g,''))*MULT(mm[1],mm[2]);setIf('pDown',FMT(downV))}
       if(!downV&&(mm=a.match(new RegExp('(?:المطلوب|مطلوب)[\\s:=*]*'+MONEYR)))&&(mm[2]||mm[1].replace(/,/g,'').length>=4)){downV=parseInt(mm[1].replace(/,/g,''))*MULT(mm[1],mm[2]);setIf('pDown',FMT(downV))}
-      if(mm=a.match(new RegExp('اوفر\\s*'+MONEYR)))setIf('pOver',money(mm));
-      if(mm=a.match(new RegExp('(?:متبقي|والباقي|الباقي)[\\s:=]{0,3}(?:(?:بقيمه|بمبلغ|مبلغ|قيمه)\\s*[:=]?\\s*)?'+MONEYR))){if(mm[2]||mm[1].replace(/,/g,'').length>=4)setIf('pRem',money(mm))}
+      {const oms=[...a.matchAll(new RegExp('اوفر(?:\\s*(?:تجاري|مميز|حقيقي))?[\\s:=()]*'+MONEYR,'g'))].filter(m2=>!/(?:تنزيل|تخفيض|نزلت|نزل|خفضت)\\s*(?:ال)?$/.test(a.slice(Math.max(0,m2.index-12),m2.index)));if(oms.length)mm=oms[oms.length-1];else mm=null}
+      if(mm)setIf('pOver',money(mm));
+      else if(mm=a.match(/اوفر[\s:=]*مليون\s*و?\s*(\d+)\s*الف/))setIf('pOver',FMT(1e6+parseInt(mm[1])*1e3));
+      if(mm=a.match(new RegExp('(?:متبقي|والباقي|الباقي|(?<![ء-ي])باقي)(?:\\s*(?:ال)?(?:اقساط|من سعر الشقه|مع الشركه|للشركه))*[\\s:=]{0,3}(?:(?:بقيمه|بمبلغ|مبلغ|قيمه)\\s*[:=]?\\s*)?'+MONEYR))){if(mm[2]||mm[1].replace(/,/g,'').length>=4){setIf('pRem',money(mm));remExp=true}}
       let totalV=0;
       if(mm=a.match(/(?:اجمالي|الاجمالي|التوتال|توتال)(?!\s*(?:ال)?(?:كاش|مدفوع|مقدم))[^\d]{0,25}(\d[\d,]{3,})(\s*مليون)?/)){totalV=parseInt(mm[1].replace(/,/g,''));if(mm[2]&&totalV<1e6)totalV*=totalV>=1000?1e3:1e6;if(totalV<1e4)totalV=0;else setIf('pTotal',FMT(totalV))}
+      {const pm2=a.match(new RegExp('(?:مدفوعات|مدفوع|مسدد)(?:\\s*(?:فى|في)\\s*(?:ال)?شقه)?[\\s:=]*(?:حوالي\\s*)?'+MONEYR)),T=totalV||price;if(!remExp&&pm2&&T>0){let pv=parseInt(pm2[1].replace(/,/g,''))*MULT(pm2[1],pm2[2]);if(!pm2[2]&&pv>=100&&pv<10000&&T>=1e6)pv*=1000;if(pv>=1000&&pv<T)setIf('pRem',FMT(T-pv))}}
       if(!$('pRem').value&&downV>0&&(totalV||price)>downV)setIf('pRem',FMT((totalV||price)-downV));
-      {const pm2=a.match(new RegExp('(?:المدفوع|مدفوع)[\\s:=]*'+MONEYR)),om=a.match(new RegExp('اوفر\\s*'+MONEYR));if(pm2&&om&&(totalV||price)>0){const pv=parseInt(pm2[1].replace(/,/g,''))*MULT(pm2[1],pm2[2]),ov=parseInt(om[1].replace(/,/g,''))*MULT(om[1],om[2]);if(pv>0&&ov>0&&pv<(totalV||price)&&Math.abs(pv+ov-downV)<1000)setIf('pRem',FMT((totalV||price)-pv))}}
       if(price>0){if(totalV>0&&price<totalV){if(!downV){downV=price;setIf('pDown',FMT(price))}}else if(!downV&&!/مقدم/.test(a)&&/والباقي|الباقي\s*(?:تقسيط|اقساط|علي)|متبقي/.test(a)){downV=price;setIf('pDown',FMT(price))}else if(!totalV)setIf('pTotal',FMT(price))}
-      const aY=a.replace(/(?:استلام|تسليم)[^\d]{0,8}\d+\s*(?:سنين|سنوات|سنه)/g,' ');if(mm=aY.match(new RegExp('(?:اقساط|تقسيط|سداد|تصل الي|حتي|علي)[^\\d]{0,10}'+NW+'\\s*(?:سنين|سنوات|سنه)')))setIf('pYrs',num(mm[1]));else if(mm=aY.match(new RegExp(NW+'\\s*(?:سنين|سنوات|سنه)')))setIf('pYrs',num(mm[1]));
-      if(mm=a.match(new RegExp('قسط\\s*(?:ال)?شهري[^\\d]{0,8}'+MONEYR)))setIf('pMo',money(mm));
-      if(mm=a.match(new RegExp('قسط\\s*(?:ال)?سنوي[^\\d]{0,8}'+MONEYR)))setIf('pYr',money(mm));
+      const aY=a.replace(/(?:استلام|تسليم)[^\d]{0,8}\d+\s*(?:سنين|سنوات|سنه)/g,' ');{const ym=aY.match(/سنوات\s*(?:ال)?(?:سداد|تقسيط)[^\d]{0,6}(\d+)/)||aY.match(new RegExp('(?:اقساط|تقسيط|سداد|تصل الي|حتي|علي)[^\\d]{0,10}'+NW+'\\s*(?:سنين|سنوات|سنه)'))||aY.match(new RegExp(NW+'\\s*(?:سنين|سنوات|سنه)'));if(ym&&num(ym[1])<=30)setIf('pYrs',num(ym[1]))}
+      if(mm=a.match(new RegExp('(?:قسط|دفعه)\\s*(?:ال)?شهري[ه]?[^\\d]{0,8}'+MONEYR)))setIf('pMo',money(mm));
+      if(mm=a.match(new RegExp('(?:قسط|دفعه)\\s*(?:ال)?سنوي[ه]?[^\\d]{0,8}'+MONEYR)))setIf('pYr',money(mm));
     }else if(price>0)setIf('pCash',FMT(price));
   }else if(curP==='rent'){
     const DP1=/(?:لل|ال)يوم(?:\s*الواحد[^\d]{0,25}|\s*[:=]?\s*)(\d[\d,]{3,})/,DP2=/(?<![\d,])(?!(?:19|20)\d{2}(?!\d|\s*(?:جنيه|ج(?![ء-ي]))))(\d[\d,]{3,})\s*(?:جنيه|ج\.?م?)?\s*\/?\s*(?:لليوم|اليوم|الليله|لليله|يوميا|يومي)(?![ء-ي])/,hotel0=/(?<!مدخل )(?<!هوم )(?<!فرش )(?<!تشطيب )(?<!ستايل )فندقي(?![ء-ي])|فندقيه|بالليله|لليله|ايجار يومي/.test(a)&&!/\d\s*(?:جنيه|ج\.?\s*م?)?\s*\/?\s*(?:شهريا|شهري)(?![ء-ي])/.test(a)||((DP1.test(a)||DP2.test(a))&&!/(?:شهري|سنوي|شهريا)\s*[:=]?\s*\d|\d[\d,]*\s*(?:جنيه|ج)?\s*(?:ف[يى]\s*)?(?:ال)?(?:شهر|شهري|سنوي)/.test(a)),hotel=hotel0&&!(price>=8000&&!(DP1.test(a)||DP2.test(a))),furn=!hotel&&!/غير مفروش|بدون فرش|فاضي/.test(a)&&/مفروش|بالفرش|فرش/.test(a);
@@ -473,11 +477,11 @@ function parseAd(){
       if(mm=a.match(new RegExp('(?:6|سته)\\s*شهور\\s*[:=]?\\s*'+MONEYR)))setIf('rF6',money(mm));
       if(mm=a.match(new RegExp('(?:السنه|سنه)\\s*[:=]?\\s*'+MONEYR)))setIf('rF12',money(mm));
     }
-    if(mm=a.match(/تامين\s*(\d+|شهر(?:ين)?)/))setF('insurance',mm[1]==='شهرين'?'شهرين':mm[1]==='شهر'?'شهر':mm[1]);
+    if(mm=a.match(/تامين\s*(\d+|شهر(?:ين)?)/)||a.match(/(\d+|شهر(?:ين)?)\s*تامين/))setF('insurance',mm[1]==='شهرين'?'شهرين':mm[1]==='شهر'?'شهر':mm[1]);
   }
   const FIN=[[/الترا سوبر لوكس|الترا/,'ألترا سوبر لوكس'],[/سوبر لوكس/,'سوبر لوكس'],[/نص تشطيب|نصف تشطيب/,'نص تشطيب'],[/بدون تشطيب|علي الطوب|طوب احمر|محاره/,'بدون تشطيب'],[/تشطيب كامل|متشطب/,'تشطيب كامل'],[/لوكس/,'لوكس']];
   for(const r of FIN){if(r[0].test(a)){setF('finish',r[1]);break}}
-  if(/غير مفروش/.test(a))setF('furnished','لا');else if(/فرش فندقي|فرش كامل|مفروش|بالفرش|بالكامل/.test(a))setF('furnished','نعم');
+  if(/غير مفروش/.test(a))setF('furnished','لا');else if(/فرش فندقي|فرش كامل|مفروش|بالفرش|عفش|شامل\s*(?:ال)?فرش/.test(a)&&!/بدون\s*(?:ال)?(?:فرش|عفش)/.test(a))setF('furnished','نعم');
   if(/استلام فوري|جاهز/.test(a))setF('completion','جاهز');else if(/تحت الانشاء/.test(a))setF('completion','تحت الإنشاء');
   if(/جاردن|حديقه/.test(a))setF('view','جاردن');
   const PLACE=/^(ال?تجمع|ال?نرجس|ال?ياسمين|ال?بنفسج|مدينتي|ال?رحاب|ال?شيخ زايد|زايد|اكتوبر|حدائق اكتوبر|ال?عبور|مدينه? نصر|نصر|مصر الجديده|ال?معادي|ال?زمالك|ال?مهندسين|ال?دقي|ال?عجوزه|ال?جيزه|ال?هرم|فيصل|ال?اسكندريه|سموحه|ميامي|ال?علمين|ال?ساحل|ال?سخنه|ال?غردقه|شرم|دهب|مطروح|ال?منصوره|طنطا|بدر|ال?شروق|حلوان|عين شمس|شبرا|ال?زقازيق|ال?سويس|ال?اسماعيليه|بور سعيد|بورفؤاد|دمياط|كفر ال?دوار|دمنهور|بلطيم|راس ال?بر|جمصه|ال?قاهره الجديده|كمبوند)/;
