@@ -575,7 +575,8 @@ function baseName(){
   const area=WD(D.subtitle).split(/[,،\-–|\n]/)[0].trim().split(/\s+/).slice(0,3).join(' ');
   const e=$('f_area'),sz=e?(WD(e.value).match(/[0-9]+(?:\.[0-9]+)?/)||[''])[0]:'';
   if(!unitCode)newCode();
-  const parts=[tp?tp[1]:'',tl,area,sz?sz+'م':'',unitCode].filter(Boolean);
+  const be=$('f_beds'),bn=be?(WD(be.value).match(/[0-9]+/)||[''])[0]:'';
+  const parts=[tp?tp[1]:'',tl,area,sz?sz+'م':'',bn?bn+'غرف':'',unitCode].filter(Boolean);
   return parts.join('-').replace(/[\\/:*?"<>|،؛.]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').replace(/^-+|-+$/g,'').slice(0,100)||('brochure-'+Date.now())}catch(e){return 'brochure-'+Date.now()}
 }
 function fname(ext,suf){return baseName()+(suf?'-'+suf:'')+'.'+ext}
