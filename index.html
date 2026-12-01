@@ -2,7 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d4af37">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brokerz">
+<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIkJyb2tlcnogfCDZhdmI2YTZkdivINio2LHZiNi02YjYsSDYp9mE2YjYrdiv2KkiLCAic2hvcnRfbmFtZSI6ICJCcm9rZXJ6IiwgImxhbmciOiAiYXIiLCAiZGlyIjogInJ0bCIsICJzdGFydF91cmwiOiAiLiIsICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLCAiYmFja2dyb3VuZF9jb2xvciI6ICIjMDcxNDJhIiwgInRoZW1lX2NvbG9yIjogIiNkNGFmMzcifQ==">
 <meta name="robots" content="noindex,nofollow">
 <title>Brokerz | مولّد بروشور الوحدة</title>
 <style>
@@ -114,6 +119,22 @@ body[data-ui] input,body[data-ui] textarea,body[data-ui] select,body[data-ui] .s
 .h1h .h1glyph svg{display:block;width:100%;height:auto}
 
 </style>
+<style>
+/* تحسينات: خط وأرقام وتنبيهات الخانات */
+html[dir=rtl] body{line-height:1.7}
+html[dir=rtl] label,html[dir=rtl] .hint,html[dir=rtl] .sub,html[dir=rtl] .msg,html[dir=rtl] h2,html[dir=rtl] input,html[dir=rtl] textarea,html[dir=rtl] select,html[dir=rtl] button{letter-spacing:0}
+html[dir=rtl] label{line-height:1.6}
+html[dir=rtl] .hint,html[dir=rtl] .sub,html[dir=rtl] .msg{line-height:1.8}
+input[inputmode=numeric],input[inputmode=tel],input[type=tel]{direction:ltr;text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.msg,.hint,.wchip,.fnote{unicode-bidi:plaintext}
+.hidw{display:none}
+#warnBox{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.wchip{background:#fff4d6;border:1px solid #e3b341;border-inline-start:5px solid #e3b341;color:#5a4300;border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.7}
+.wchip::before{content:"⚠ ";font-weight:800}
+input.flagged,select.flagged,textarea.flagged{border-color:#e3b341!important;box-shadow:0 0 0 3px rgba(227,179,65,.28)}
+.fnote{font-size:12.5px;color:#9a6b00;margin-top:4px;line-height:1.6}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(60px,calc(env(safe-area-inset-bottom) + 40px))}
+</style>
 </head>
 <body data-ui="a"><div class="wrap">
 <header class="hdr h1h">
@@ -133,7 +154,7 @@ body[data-ui] input,body[data-ui] textarea,body[data-ui] select,body[data-ui] .s
 <label><input type="radio" name="acct" value="company"><span>شركة</span></label>
 </div>
 <label>اسمك فى البروشور</label><input type="text" id="bname" placeholder="مثال: م/ اسمك">
-<label>رقمك أنت (الوحيد اللى هيظهر)</label><input type="tel" id="phone" placeholder="01XXXXXXXXX" inputmode="tel">
+<label>رقمك أنت (الوحيد اللى هيظهر)</label><input type="tel" id="phone" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel" dir="ltr">
 <div id="coBox" class="hide">
 <label>اسم الشركة</label><input type="text" id="cname" placeholder="اسم الشركة">
 <label>شعار مكتوب (سطر تحت الاسم، اختيارى)</label><input type="text" id="tagline" placeholder="">
@@ -465,7 +486,7 @@ function parseAd(){
       let totalV=0;
       if(mm=a.match(/(?:اجمالي|الاجمالي|التوتال|توتال)(?!\s*(?:ال)?(?:كاش|مدفوع|مقدم|مطلوب))[^\d]{0,25}(\d[\d,]{3,})(\s*مليون)?/)){totalV=parseInt(mm[1].replace(/,/g,''));if(mm[2]&&totalV<1e6)totalV*=totalV>=1000?1e3:1e6;if(totalV<1e4)totalV=0;else setIf('pTotal',FMT(totalV))}
       {const pm2=a.match(new RegExp('(?:مدفوعات|مدفوع|مسدد)(?:\\s*تقريبا)?(?:\\s*(?:(?:ال)?حالي|حتي\\s*ال[اآ]ن))?(?:\\s*(?:فى|في)\\s*(?:ال)?شقه)?(?:\\s*منهم)?[\\s:=()*]*(?:حوالي\\s*)?'+MONEYR)),T=totalV||price;if(pm2&&T>0){let pv=parseInt(pm2[1].replace(/,/g,''))*MULT(pm2[1],pm2[2]);if(!pm2[2]&&pv>=100&&pv<10000&&T>=1e6)pv*=1000;if(pv>=1000&&pv<T){if(!remExp)setIf('pRem',FMT(T-pv));if(!downV||reqDown||/اوفر|مطلوب\s*مقدم/.test(a)){downV=pv;setIf('pDown',FMT(pv))}}}}
-      window.__pw=[];{const hd=WD(raw).match(/^\s*\d[\d,]{4,}\s*ج\.?م?\s*(?:دفعه الاولي|دفعة الأولى|دفعة الاولى|مقدم|الدفعة المقدمة|الدفعه المقدمه)\s*(\d[\d,]{4,})/);if(hd&&downV){const hv=parseInt(hd[1].replace(/,/g,''));if(hv!==downV){setIf('pDown',FMT(hv));window.__pw.push('المقدم فى النص ('+FMT(downV)+') مختلف عن سعر الصفحة ('+FMT(hv)+')، واتاخد سعر الصفحة. راجعه.');const r1=parseInt(($('pRem').value||'').replace(/,/g,''));if(r1&&!remExp)setIf('pRem',FMT(r1+downV-hv));downV=hv}}}
+      window.__pw=[];window.__cl=[];document.querySelectorAll('.flagged').forEach(e=>e.classList.remove('flagged'));document.querySelectorAll('.fnote').forEach(e=>e.remove());{const hd=WD(raw).match(/^\s*\d[\d,]{4,}\s*ج\.?م?\s*(?:دفعه الاولي|دفعة الأولى|دفعة الاولى|مقدم|الدفعة المقدمة|الدفعه المقدمه)\s*(\d[\d,]{4,})/);if(hd&&downV){const hv=parseInt(hd[1].replace(/,/g,''));if(hv!==downV){setIf('pDown',FMT(hv));window.__pw.push('المقدم فى النص ('+FMT(downV)+') مختلف عن سعر الصفحة ('+FMT(hv)+')، واتاخد سعر الصفحة. راجعه.');const r1=parseInt(($('pRem').value||'').replace(/,/g,''));if(r1&&!remExp)setIf('pRem',FMT(r1+downV-hv));downV=hv}}}
       {const hp=WD(raw).match(/^\s*(\d[\d,]{6,})\s*ج/);if(hp&&totalV){const hv=parseInt(hp[1].replace(/,/g,''));if(hv!==totalV&&Math.abs(hv-totalV)/hv<0.02){setIf('pTotal',FMT(hv));const r0=parseInt(($('pRem').value||'').replace(/,/g,''));if(r0&&!remExp)setIf('pRem',FMT(r0-(totalV-hv)));window.__pw.push('إجمالي العقد فى النص ('+FMT(totalV)+') مختلف عن سعر الصفحة ('+FMT(hv)+')، واتاخد سعر الصفحة. راجعه.');totalV=hv}}}
       if(!$('pRem').value&&downV>0&&(totalV||price)>downV)setIf('pRem',FMT((totalV||price)-downV));
       if(price>0){if(totalV>0&&price<totalV){if(!downV){downV=price;setIf('pDown',FMT(price))}}else if(!downV&&!/مقدم/.test(a)&&/والباقي|الباقي\s*(?:تقسيط|اقساط|علي)|متبقي/.test(a)){downV=price;setIf('pDown',FMT(price))}else if(!totalV)setIf('pTotal',FMT(price))}
@@ -510,7 +531,7 @@ function parseAd(){
   else if(p==='rent'){const m=rfurn();if(m==='empty')chk.push(['rMo','الإيجار الشهرى']);else if(m==='hotel')chk.push(['rFN','سعر الليلة']);else chk.push(['rF1','إيجار الشهر'])}
   g.det.forEach(id=>{(id==='@p'?DS[p]:[id]).forEach(k=>{if(!dets.includes(k))dets.push(k)})});
   g.spec.forEach(id=>chk.push(['f_'+id,FD[id][0]]));dets.forEach(id=>chk.push(['f_'+id,FD[id][0]]));
-  {const N=id=>{const e=$(id);return e?(parseInt((e.value||'').replace(/[^0-9]/g,''))||0):0},clr=id=>{const e=$(id);if(e)e.value=''},bad=[];
+  {const N=id=>{const e=$(id);return e?(parseInt((e.value||'').replace(/[^0-9]/g,''))||0):0},clr=id=>{const e=$(id);if(e){e.value='';(window.__cl=window.__cl||[]).push(id)}},bad=[];
    const isLand=/ارض|قطع/.test((($('ptype')&&$('ptype').selectedOptions&&$('ptype').selectedOptions[0])?$('ptype').selectedOptions[0].textContent:'')||'');
    const ar=N('f_area');if(ar>(isLand?500000:2000)||(ar>0&&ar<10&&!isLand)){clr('f_area');bad.push('المساحة ('+ar+' م²) مش منطقية لوحدة')}
    const lnd=N('f_land');if(lnd>100000){clr('f_land');bad.push('مساحة الأرض ('+lnd+') مش منطقية')}
@@ -533,7 +554,10 @@ function parseAd(){
   if(ti>=0&&![0,1,2,3,5,6,8,9,7,10].includes(ti)&&/شق[هة]|فيلا/.test(a))warns.push('النوع المتعرف عليه ('+PT[ti][1]+') مختلف عن كلام الإعلان — راجع نوع العقار.');
   if(![ 'pCash','pTotal','pDown','rMo','rF1','rFN','pFree'].some(id=>$(id)&&$(id).value.trim()&&!/%/.test($(id).value)))warns.push('مش لاقى سعر واضح في النص — اكتب السعر بايدك.');
   const left=chk.filter(c=>{const e=$(c[0]);return e&&!e.value.trim()}).map(c=>c[1]);
-  msg.textContent=(phones?`اتشال ${phones} رقم تليفون من النص (البروشور بيظهر رقمك أنت بس). `:'')+(left.length?`اتملى اللى اتعرفنا عليه، والخانات دى لسه فاضية، كمّلها بايدك: ${left.join('، ')}.`:'كل الخانات الأساسية اتملت. راجعها كويس قبل ما تعمل البروشور.')+(warns.length?'\n⚠ '+warns.join('\n⚠ '):'');
+  msg.textContent=(phones?`اتشال ${phones} رقم تليفون من النص (البروشور بيظهر رقمك أنت بس). `:'')+(left.length?`اتملى اللى اتعرفنا عليه، والخانات دى لسه فاضية، كمّلها بايدك: ${left.join('، ')}.`:'كل الخانات الأساسية اتملت. راجعها كويس قبل ما تعمل البروشور.')+'';
+  {let wb=$('warnBox');if(!wb){wb=document.createElement('div');wb.id='warnBox';msg.insertAdjacentElement('afterend',wb)}wb.innerHTML='';
+   if(warns.length){const hw=document.createElement('span');hw.className='hidw';hw.textContent='\n⚠ '+warns.join('\n⚠ ');msg.appendChild(hw);warns.forEach(w=>{const d=document.createElement('div');d.className='wchip';d.textContent=w.replace(/^راجع الأرقام:\s*/,'');wb.appendChild(d)})}
+   [...new Set(window.__cl||[])].forEach(id=>{const e=$(id);if(!e)return;e.classList.add('flagged');const n=document.createElement('div');n.className='fnote';n.textContent='⚠ الخانة دى اتفضت، راجعها بايدك';e.insertAdjacentElement('afterend',n);e.addEventListener('input',()=>{e.classList.remove('flagged');n.remove()},{once:true})})}
 }
 $('parse').addEventListener('click',parseAd);
 function renderGrid(){
