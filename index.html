@@ -514,11 +514,13 @@ function parseAd(){
    const isLand=/ارض|قطع/.test((($('ptype')&&$('ptype').selectedOptions&&$('ptype').selectedOptions[0])?$('ptype').selectedOptions[0].textContent:'')||'');
    const ar=N('f_area');if(ar>(isLand?500000:2000)||(ar>0&&ar<10&&!isLand)){clr('f_area');bad.push('المساحة ('+ar+' م²) مش منطقية لوحدة')}
    const lnd=N('f_land');if(lnd>100000){clr('f_land');bad.push('مساحة الأرض ('+lnd+') مش منطقية')}
+   {const ar0=N('f_area');if(lnd>0&&lnd<=100000&&ar0>lnd*1.05&&ar0>=300){clr('f_area');bad.push('مساحة المباني ('+ar0+') أكبر من مساحة الأرض ('+lnd+')')}}
    const T=N('pTotal'),D=N('pDown'),R=N('pRem'),PC=N('pCash')||0;
    const pg=(()=>{const h=WD(raw).match(/^\s*(\d[\d,]{3,})\s*ج/);return h?parseInt(h[1].replace(/,/g,'')):0})();
    if(paymode()==='inst'){
      if(D&&T&&D>=T){clr('pDown');clr('pRem');bad.push('المقدم أكبر من أو بيساوي إجمالي العقد')}
      else if(D&&!T&&!R&&pg&&D>=pg){clr('pDown');bad.push('المقدم بيساوي سعر الصفحة كله')}
+     else if(D&&!T&&R&&pg&&D>=pg){clr('pDown');bad.push('المقدم بيساوى سعر الصفحة وفيه متبقى كمان، راجع الأرقام')}
      else if(D&&T&&R&&Math.abs(D+R-T)>Math.max(2000,T*0.02))bad.push('المقدم + المتبقي مش بيساويوا الإجمالي')}
    if($('purpose').value==='sale'&&!isLand&&PC>0&&PC<200000){clr('pCash');bad.push('السعر ('+PC+') صغير جدا لعقار للبيع، ممكن يكون إيجار')}
    const Y=N('pYr');if(Y&&Y<1000){clr('pYr');bad.push('القسط السنوى ('+Y+') رقم صغير جدا')}
