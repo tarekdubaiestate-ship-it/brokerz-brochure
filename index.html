@@ -506,6 +506,20 @@ function parseAd(){
   else if(p==='rent'){const m=rfurn();if(m==='empty')chk.push(['rMo','الإيجار الشهرى']);else if(m==='hotel')chk.push(['rFN','سعر الليلة']);else chk.push(['rF1','إيجار الشهر'])}
   g.det.forEach(id=>{(id==='@p'?DS[p]:[id]).forEach(k=>{if(!dets.includes(k))dets.push(k)})});
   g.spec.forEach(id=>chk.push(['f_'+id,FD[id][0]]));dets.forEach(id=>chk.push(['f_'+id,FD[id][0]]));
+  {const N=id=>{const e=$(id);return e?(parseInt((e.value||'').replace(/[^0-9]/g,''))||0):0},clr=id=>{const e=$(id);if(e)e.value=''},bad=[];
+   const isLand=/ارض|قطع/.test((($('ptype')&&$('ptype').selectedOptions&&$('ptype').selectedOptions[0])?$('ptype').selectedOptions[0].textContent:'')||'');
+   const ar=N('f_area');if(ar>(isLand?500000:2000)||(ar>0&&ar<10&&!isLand)){clr('f_area');bad.push('المساحة ('+ar+' م²) مش منطقية لوحدة')}
+   const lnd=N('f_land');if(lnd>100000){clr('f_land');bad.push('مساحة الأرض ('+lnd+') مش منطقية')}
+   const T=N('pTotal'),D=N('pDown'),R=N('pRem'),PRC=N('pCash')||0;
+   const pg=(()=>{const h=WD(raw).match(/^\s*(\d[\d,]{3,})\s*ج/);return h?parseInt(h[1].replace(/,/g,'')):0})();
+   if(paymode()==='inst'){
+     if(D&&T&&D>T){clr('pDown');clr('pRem');bad.push('المقدم أكبر من إجمالي العقد')}
+     else if(D&&!T&&!R&&pg&&D>=pg){clr('pDown');bad.push('المقدم بيساوي سعر الصفحة كله')}
+     else if(D&&T&&R&&Math.abs(D+R-T)>Math.max(2000,T*0.02))bad.push('المقدم + المتبقي مش بيساويوا الإجمالي')}
+   const Y=N('pYr');if(Y&&Y<1000){clr('pYr');bad.push('القسط السنوى ('+Y+') رقم صغير جدا')}
+   const Mo=N('pMo');if(Mo&&Mo<300&&paymode()==='inst'){clr('pMo');bad.push('القسط الشهرى ('+Mo+') رقم صغير جدا')}
+   if(bad.length)(window.__pw=window.__pw||[]).push('راجع الأرقام: '+bad.join('، ')+'. الخانة اتفضت أو لازم تتراجع بايدك.');
+   const sp=a.match(/\|\s*المساحه\s*(\d[\d,]*)\s*\|/);if(sp&&!isLand){const sv=sp[1].replace(/,/g,''),av=String(N('f_area')),lv=String(N('f_land'));if(sv!==av&&sv!==lv)(window.__pw=window.__pw||[]).push('راجع الأرقام: مساحة جدول الإعلان ('+sv+' م²) مختلفة عن المساحة المقروءة من النص ('+av+' م²).')}}
   const warns=[...(window.__pw||[])];
   if(areaAlt.length)warns.push('في اكتر من مساحة مذكورة ('+areaAlt.join('، ')+' م²) — راجع المساحة اللى اتختارت.');
   if(ti>=0&&![0,1,2,3,5,6,8,9,7,10].includes(ti)&&/شق[هة]|فيلا/.test(a))warns.push('النوع المتعرف عليه ('+PT[ti][1]+') مختلف عن كلام الإعلان — راجع نوع العقار.');
