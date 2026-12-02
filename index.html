@@ -826,10 +826,10 @@ function baseName(){
   const parts=[tp?tp[1]:'',tl,area,sz?sz+'م':'',bn?bn+'غرف':'',unitCode].filter(Boolean);
   return parts.join('-').replace(/[\\/:*?"<>|،؛.]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').replace(/^-+|-+$/g,'').slice(0,100)||('brochure-'+Date.now())}catch(e){return 'brochure-'+Date.now()}
 }
-function fname(ext,suf){return baseName()+(suf?'-'+suf:'')+'.'+ext}
+function fname(ext,suf){const W={pdf:'PDF',png:'واتساب',story:'ستوري',square:'بوست','4x5':'بوست 4x5'};return baseName().replace(/-/g,' ')+' - '+(W[suf||ext]||suf||ext)+'.'+ext}
 function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 $('dl').addEventListener('click',()=>{if(lastPdf)save(new Blob([lastPdf],{type:'application/pdf'}),fname('pdf'))});
-$('png').addEventListener('click',async()=>{save(await cv2blob($('out'),'image/png'),fname('png'))});
+$('png').addEventListener('click',async()=>{save(await cv2blob($('out'),'image/png'),fname('png','png'))});
 $('share').addEventListener('click',async()=>{if(!lastPdf)return;const f=new File([lastPdf],fname('pdf'),{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{$('msg').textContent='المشاركة مش متاحة على المتصفح ده. استخدم حمّل PDF.'}});
 // ---- social sizes: story 1080x1920, square 1080x1080, portrait 1080x1350
 let lastD=null,socKind='story';
